@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from threading import Event
 
 from rich.console import Console
 
@@ -60,17 +61,26 @@ def main(argv: list[str] | None = None) -> int:
 
     console = Console()
     observer = RichProgressObserver(console) if config.tui else None
+    stop_event = Event()
 
     try:
-        subnet, results = run_scan(config, observer=observer)
+        subnet, results = run_scan(config, observer=observer, stop_event=stop_event)
+    except KeyboardInterrupt:
+        stop_event.set()
+        if observer is not None:
+            observer.stop()
+        console.print("[yellow]Scan cancelled by user.[/yellow]")
+        return 130
     except RuntimeError as exc:
         if observer is not None:
             observer.stop()
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    finally:
+        if observer is not None:
+            observer.stop()
 
     if observer is not None:
-        observer.stop()
         render_rich_report(console, str(subnet), results)
         if config.verbose:
             console.print(render_table(results, verbose=True))

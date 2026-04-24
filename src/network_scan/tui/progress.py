@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from threading import Event
 from typing import Protocol
 
 from rich.console import Console
@@ -64,6 +65,7 @@ class RichProgressObserver:
     console: Console
 
     def __post_init__(self) -> None:
+        self._stopped = Event()
         self.progress = Progress(
             SpinnerColumn(),
             TextColumn("[bold blue]{task.description}"),
@@ -110,4 +112,7 @@ class RichProgressObserver:
             self.progress.update(task_id, completed=task.total)
 
     def stop(self) -> None:
+        if self._stopped.is_set():
+            return
         self.progress.stop()
+        self._stopped.set()

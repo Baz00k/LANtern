@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+from threading import Event
 from typing import Iterable
 
 from network_scan.models import DeviceRecord
@@ -23,9 +24,11 @@ def tcp_connect(ip: str, port: int, timeout: float) -> bool:
         sock.close()
 
 
-def active_probe(ip: str, timeout: float) -> DeviceRecord:
+def active_probe(ip: str, timeout: float, stop_event: Event | None = None) -> DeviceRecord:
     device = DeviceRecord(ip=ip)
     for port in SCAN_PORTS:
+        if stop_event is not None and stop_event.is_set():
+            break
         if tcp_connect(ip, port, timeout):
             device.open_ports.append(port)
             if port in HTTP_PORTS:
