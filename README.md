@@ -120,3 +120,11 @@ Use this only on networks you are connected to and reasonably authorized to insp
 uv run python -m unittest discover -s tests
 uv run python -m py_compile src/network_scan/*.py
 ```
+
+# Formatting
+
+```bash
+ruff check
+
+ruff format
+```
