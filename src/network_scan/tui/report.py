@@ -8,6 +8,45 @@ from network_scan.models import DeviceRecord
 from network_scan.tui.theme import risk_style
 
 
+NOISY_HTTP_CLUES = {
+    "400",
+    "302",
+    "moved permanently",
+    "bad request",
+}
+
+
+def select_http_clue(device: DeviceRecord) -> str:
+    candidates = [
+        device.http_summary.get("1984_title", ""),
+        device.http_summary.get("8080_title", ""),
+        device.http_summary.get("8081_title", ""),
+        device.http_summary.get("80_title", ""),
+        device.http_summary.get("443_title", ""),
+        device.http_summary.get("1984_body", ""),
+        device.http_summary.get("8080_body", ""),
+        device.http_summary.get("8081_body", ""),
+        device.http_summary.get("80_body", ""),
+        device.http_summary.get("443_server", ""),
+        device.http_summary.get("80_server", ""),
+        device.http_summary.get("443_realm", ""),
+        device.http_summary.get("80_realm", ""),
+        device.http_summary.get("443_location", ""),
+        device.http_summary.get("80_location", ""),
+    ]
+    for candidate in candidates:
+        normalized = candidate.strip()
+        if not normalized:
+            continue
+        lowered = normalized.lower()
+        if lowered in NOISY_HTTP_CLUES:
+            continue
+        if len(normalized) <= 3 and normalized.isdigit():
+            continue
+        return normalized[:50]
+    return ""
+
+
 def render_rich_report(console: Console, subnet: str, devices: list[DeviceRecord]) -> None:
     summary = Panel(
         f"[bold]Scan complete[/bold]\nSubnet: {subnet}\nDevices with evidence: {len(devices)}",
@@ -30,10 +69,6 @@ def render_rich_report(console: Console, subnet: str, devices: list[DeviceRecord
             str(device.score),
             ",".join(str(port) for port in device.open_ports) or "-",
             "; ".join(device.reasons) or "No strong indicators",
-            device.http_summary.get("1984_title")
-            or device.http_summary.get("8080_title")
-            or device.http_summary.get("80_title")
-            or device.http_summary.get("443_server")
-            or device.http_summary.get("80_body", "")[:40],
+            select_http_clue(device),
         )
     console.print(table)
