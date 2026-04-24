@@ -20,17 +20,17 @@ def run_scan(config: ScanConfig, observer: ScanObserver | None = None) -> tuple[
     scan_observer = observer or NullObserver()
     subnet = resolve_subnet(config)
 
-    scan_observer.on_stage_started("Collecting neighbors")
+    scan_observer.on_stage_started("Collecting neighbors", detail="phase 1/4")
     devices = collect_neighbors()
-    scan_observer.on_stage_finished("Collecting neighbors")
+    scan_observer.on_stage_finished("Collecting neighbors", detail=f"{len(devices)} entries")
 
-    scan_observer.on_stage_started("Discovering SSDP devices")
+    scan_observer.on_stage_started("Discovering SSDP devices", detail="phase 2/4")
     ssdp_devices = discover_ssdp(subnet, config.timeout, include_descriptions=not config.no_active)
-    scan_observer.on_stage_finished("Discovering SSDP devices")
+    scan_observer.on_stage_finished("Discovering SSDP devices", detail=f"{len(ssdp_devices)} responses")
 
-    scan_observer.on_stage_started("Discovering ONVIF devices")
+    scan_observer.on_stage_started("Discovering ONVIF devices", detail="phase 3/4")
     onvif_devices = discover_onvif(config.timeout)
-    scan_observer.on_stage_finished("Discovering ONVIF devices")
+    scan_observer.on_stage_finished("Discovering ONVIF devices", detail=f"{len(onvif_devices)} candidates")
 
     for source in (ssdp_devices, onvif_devices):
         for ip, device in source.items():
@@ -39,7 +39,7 @@ def run_scan(config: ScanConfig, observer: ScanObserver | None = None) -> tuple[
 
     if not config.no_active:
         targets = enumerate_targets(subnet, devices.keys())
-        scan_observer.on_stage_started("Actively probing hosts", total=len(targets))
+        scan_observer.on_stage_started("Actively probing hosts", total=len(targets), detail="phase 4/4")
         completed = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, config.concurrency)) as pool:
             futures = {pool.submit(active_probe, ip, config.timeout): ip for ip in targets}
@@ -48,17 +48,27 @@ def run_scan(config: ScanConfig, observer: ScanObserver | None = None) -> tuple[
                 if has_observable_evidence(device):
                     devices.setdefault(device.ip, DeviceRecord(ip=device.ip)).merge(device)
                 completed += 1
-                scan_observer.on_stage_progress("Actively probing hosts", completed=completed, total=len(targets))
-        scan_observer.on_stage_finished("Actively probing hosts")
+                scan_observer.on_stage_progress(
+                    "Actively probing hosts",
+                    completed=completed,
+                    total=len(targets),
+                    detail="phase 4/4",
+                )
+        scan_observer.on_stage_finished("Actively probing hosts", detail=f"{len(devices)} observed")
     else:
-        scan_observer.on_stage_started("Resolving hostnames", total=len(devices))
+        scan_observer.on_stage_started("Resolving hostnames", total=len(devices), detail="phase 4/4")
         completed = 0
         for ip, device in devices.items():
             if not device.hostname:
                 device.hostname = reverse_dns(ip)
             completed += 1
-            scan_observer.on_stage_progress("Resolving hostnames", completed=completed, total=len(devices))
-        scan_observer.on_stage_finished("Resolving hostnames")
+            scan_observer.on_stage_progress(
+                "Resolving hostnames",
+                completed=completed,
+                total=len(devices),
+                detail="phase 4/4",
+            )
+        scan_observer.on_stage_finished("Resolving hostnames", detail="done")
 
     results = [
         device
