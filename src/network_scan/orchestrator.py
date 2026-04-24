@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+import concurrent.futures
+import ipaddress
+
+from network_scan.config import ScanConfig
+from network_scan.discovery import collect_neighbors, discover_onvif, discover_ssdp
+from network_scan.models import DeviceRecord
+from network_scan.probes import active_probe, enumerate_targets, has_observable_evidence, reverse_dns
+from network_scan.scoring import classify_device
+from network_scan.tui import NullObserver, ScanObserver
+from network_scan.utils import detect_local_subnet
+
+
+def resolve_subnet(config: ScanConfig) -> ipaddress.IPv4Network:
+    return config.subnet if config.subnet is not None else detect_local_subnet()
+
+
+def run_scan(config: ScanConfig, observer: ScanObserver | None = None) -> tuple[ipaddress.IPv4Network, list[DeviceRecord]]:
+    scan_observer = observer or NullObserver()
+    subnet = resolve_subnet(config)
+
+    scan_observer.on_stage_started("Collecting neighbors")
+    devices = collect_neighbors()
+    scan_observer.on_stage_finished("Collecting neighbors")
+
+    scan_observer.on_stage_started("Discovering SSDP devices")
+    ssdp_devices = discover_ssdp(subnet, config.timeout, include_descriptions=not config.no_active)
+    scan_observer.on_stage_finished("Discovering SSDP devices")
+
+    scan_observer.on_stage_started("Discovering ONVIF devices")
+    onvif_devices = discover_onvif(config.timeout)
+    scan_observer.on_stage_finished("Discovering ONVIF devices")
+
+    for source in (ssdp_devices, onvif_devices):
+        for ip, device in source.items():
+            if ipaddress.ip_address(ip) in subnet:
+                devices.setdefault(ip, DeviceRecord(ip=ip)).merge(device)
+
+    if not config.no_active:
+        targets = enumerate_targets(subnet, devices.keys())
+        scan_observer.on_stage_started("Actively probing hosts", total=len(targets))
+        completed = 0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, config.concurrency)) as pool:
+            futures = {pool.submit(active_probe, ip, config.timeout): ip for ip in targets}
+            for future in concurrent.futures.as_completed(futures):
+                device = future.result()
+                if has_observable_evidence(device):
+                    devices.setdefault(device.ip, DeviceRecord(ip=device.ip)).merge(device)
+                completed += 1
+                scan_observer.on_stage_progress("Actively probing hosts", completed=completed, total=len(targets))
+        scan_observer.on_stage_finished("Actively probing hosts")
+    else:
+        scan_observer.on_stage_started("Resolving hostnames", total=len(devices))
+        completed = 0
+        for ip, device in devices.items():
+            if not device.hostname:
+                device.hostname = reverse_dns(ip)
+            completed += 1
+            scan_observer.on_stage_progress("Resolving hostnames", completed=completed, total=len(devices))
+        scan_observer.on_stage_finished("Resolving hostnames")
+
+    results = [
+        device
+        for ip, device in sorted(devices.items(), key=lambda item: ipaddress.ip_address(item[0]))
+        if ipaddress.ip_address(ip) in subnet
+        and not ipaddress.ip_address(ip).is_multicast
+        and ipaddress.ip_address(ip) != subnet.network_address
+        and ipaddress.ip_address(ip) != subnet.broadcast_address
+    ]
+    for device in results:
+        classify_device(device)
+    results.sort(key=lambda item: (-item.score, ipaddress.ip_address(item.ip)))
+    return subnet, results
