@@ -21,6 +21,7 @@ def render_rich_report(console: Console, subnet: str, devices: list[DeviceRecord
     table.add_column("Score", justify="right")
     table.add_column("Open Ports")
     table.add_column("Reasons")
+    table.add_column("HTTP Clue")
 
     for device in devices:
         table.add_row(
@@ -29,5 +30,10 @@ def render_rich_report(console: Console, subnet: str, devices: list[DeviceRecord
             str(device.score),
             ",".join(str(port) for port in device.open_ports) or "-",
             "; ".join(device.reasons) or "No strong indicators",
+            device.http_summary.get("1984_title")
+            or device.http_summary.get("8080_title")
+            or device.http_summary.get("80_title")
+            or device.http_summary.get("443_server")
+            or device.http_summary.get("80_body", "")[:40],
         )
     console.print(table)
