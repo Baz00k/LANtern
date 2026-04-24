@@ -14,7 +14,9 @@ def _extract_body_text(payload: str) -> str:
 def probe_http(ip: str, port: int, timeout: float) -> dict[str, str]:
     response_bits: dict[str, str] = {}
     use_ssl = port in {443, 8443}
-    connection_cls = http.client.HTTPSConnection if use_ssl else http.client.HTTPConnection
+    connection_cls = (
+        http.client.HTTPSConnection if use_ssl else http.client.HTTPConnection
+    )
     try:
         connection = connection_cls(ip, port=port, timeout=timeout)
         connection.request("HEAD", "/", headers={"User-Agent": "lan-camera-scan/1.0"})
@@ -33,7 +35,9 @@ def probe_http(ip: str, port: int, timeout: float) -> dict[str, str]:
         connection.request("GET", "/", headers={"User-Agent": "lan-camera-scan/1.0"})
         response = connection.getresponse()
         payload = response.read(2048).decode("utf-8", errors="ignore")
-        title_match = re.search(r"<title>(.*?)</title>", payload, re.IGNORECASE | re.DOTALL)
+        title_match = re.search(
+            r"<title>(.*?)</title>", payload, re.IGNORECASE | re.DOTALL
+        )
         if title_match:
             response_bits["title"] = html.unescape(title_match.group(1).strip())
         body_text = _extract_body_text(payload)

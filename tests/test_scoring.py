@@ -35,7 +35,10 @@ class ScoreClassificationTests(unittest.TestCase):
     def test_go2rtc_signature_scores_higher_than_generic_rtsp(self) -> None:
         device = make_device(
             open_ports=[1984, 8554],
-            http_summary={"1984_title": "go2rtc", "1984_body": "go2rtc stream dashboard"},
+            http_summary={
+                "1984_title": "go2rtc",
+                "1984_body": "go2rtc stream dashboard",
+            },
             rtsp_summary={"8554_status": "RTSP/1.0 200 OK"},
         )
         classify_device(device)
@@ -43,7 +46,9 @@ class ScoreClassificationTests(unittest.TestCase):
         self.assertEqual(device.classification, "possible camera/media device")
 
     def test_esphome_alone_is_not_camera_signal(self) -> None:
-        device = make_device(open_ports=[80, 6053], http_summary={"80_title": "ESPHome"})
+        device = make_device(
+            open_ports=[80, 6053], http_summary={"80_title": "ESPHome"}
+        )
         classify_device(device)
         self.assertEqual(device.score, 0)
         self.assertEqual(device.classification, "likely benign/known service")
@@ -60,7 +65,10 @@ class ScoreClassificationTests(unittest.TestCase):
     def test_router_admin_text_stays_benign(self) -> None:
         device = make_device(
             open_ports=[443],
-            http_summary={"443_title": "NETGEAR Router Login", "443_body": "Router Login admin password"},
+            http_summary={
+                "443_title": "NETGEAR Router Login",
+                "443_body": "Router Login admin password",
+            },
         )
         classify_device(device)
         self.assertEqual(device.score, 0)

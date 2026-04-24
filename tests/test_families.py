@@ -15,14 +15,19 @@ class FamilyClassificationTests(unittest.TestCase):
         self.assertIn(ReasonText.SMART_SPEAKER, device.reasons)
 
     def test_go2rtc_maps_to_recording_hub_family(self) -> None:
-        device = make_device(open_ports=[1984, 8554], http_summary={"1984_title": "go2rtc"})
+        device = make_device(
+            open_ports=[1984, 8554], http_summary={"1984_title": "go2rtc"}
+        )
         classify_device_family(device)
         self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
         self.assertEqual(device.concern, ConcernLevel.HIGH)
         self.assertIn(ReasonText.MEDIA_RELAY, device.reasons)
 
     def test_intercom_family_detected_from_vendor_and_ports(self) -> None:
-        device = make_device(open_ports=[5060, 554, 8557], http_summary={"80_title": "DoorBird IP Intercom"})
+        device = make_device(
+            open_ports=[5060, 554, 8557],
+            http_summary={"80_title": "DoorBird IP Intercom"},
+        )
         classify_device_family(device)
         self.assertEqual(device.device_family, DeviceFamily.IP_INTERCOM_DOORBELL)
         self.assertEqual(device.concern, ConcernLevel.HIGH)

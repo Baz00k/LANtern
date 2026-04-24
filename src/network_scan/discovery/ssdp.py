@@ -16,7 +16,9 @@ class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def send_udp_probe(target: tuple[str, int], message: bytes, timeout: float) -> list[tuple[str, str]]:
+def send_udp_probe(
+    target: tuple[str, int], message: bytes, timeout: float
+) -> list[tuple[str, str]]:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
     sock.settimeout(timeout)
     try:
@@ -37,7 +39,9 @@ def send_udp_probe(target: tuple[str, int], message: bytes, timeout: float) -> l
     return responses
 
 
-def location_matches_scope(location: str, responder_ip: str, subnet: ipaddress.IPv4Network) -> bool:
+def location_matches_scope(
+    location: str, responder_ip: str, subnet: ipaddress.IPv4Network
+) -> bool:
     parsed = urllib.parse.urlparse(location)
     if parsed.scheme not in {"http", "https"}:
         return False
@@ -48,7 +52,9 @@ def location_matches_scope(location: str, responder_ip: str, subnet: ipaddress.I
         responder = ipaddress.ip_address(responder_ip)
     except ValueError:
         return False
-    if not isinstance(host_ip, ipaddress.IPv4Address) or not isinstance(responder, ipaddress.IPv4Address):
+    if not isinstance(host_ip, ipaddress.IPv4Address) or not isinstance(
+        responder, ipaddress.IPv4Address
+    ):
         return False
     if host_ip != responder:
         return False
@@ -56,9 +62,13 @@ def location_matches_scope(location: str, responder_ip: str, subnet: ipaddress.I
 
 
 def fetch_ssdp_description(location: str, timeout: float) -> dict[str, str]:
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirectHandler())
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), NoRedirectHandler()
+    )
     try:
-        request = urllib.request.Request(location, headers={"User-Agent": "lan-camera-scan/1.0"})
+        request = urllib.request.Request(
+            location, headers={"User-Agent": "lan-camera-scan/1.0"}
+        )
         with opener.open(request, timeout=timeout) as response:
             payload = response.read(4096)
     except Exception:
@@ -107,6 +117,10 @@ def discover_ssdp(
         device = devices.setdefault(ip, DeviceRecord(ip=ip))
         device.ssdp_headers.update(headers)
         location = headers.get("location")
-        if include_descriptions and location and location_matches_scope(location, ip, subnet):
+        if (
+            include_descriptions
+            and location
+            and location_matches_scope(location, ip, subnet)
+        ):
             device.ssdp_description.update(fetch_ssdp_description(location, timeout))
     return devices

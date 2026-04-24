@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from network_scan.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily, FamilyDecision
+from network_scan.classification_types import (
+    ConcernLevel,
+    ConfidenceLevel,
+    DeviceFamily,
+    FamilyDecision,
+)
 from network_scan.families_facts import DeviceFacts, build_device_facts
 from network_scan.families_rules import FAMILY_LABELS, FAMILY_RULES
 from network_scan.models import DeviceRecord
@@ -34,7 +39,9 @@ def apply_family_decision(device: DeviceRecord, decision: FamilyDecision) -> Non
     device.confidence = decision.confidence
     device.concern = decision.concern
     if decision.evidence_tag:
-        device.evidence_tags = sorted(set(device.evidence_tags + [decision.evidence_tag]))
+        device.evidence_tags = sorted(
+            set(device.evidence_tags + [decision.evidence_tag])
+        )
     if decision.reason:
         device.reasons = sorted(set(device.reasons + [decision.reason]))
 

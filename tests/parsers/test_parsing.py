@@ -3,7 +3,12 @@ import unittest
 import ipaddress
 
 from network_scan.discovery.ssdp import location_matches_scope
-from network_scan.parsers import parse_arp_output, parse_ip_neigh_output, parse_onvif_probe_match, parse_ssdp_headers
+from network_scan.parsers import (
+    parse_arp_output,
+    parse_ip_neigh_output,
+    parse_onvif_probe_match,
+    parse_ssdp_headers,
+)
 from network_scan.config import positive_float
 
 
@@ -51,9 +56,19 @@ class ParsingTests(unittest.TestCase):
 
     def test_location_matches_scope_requires_same_ip(self) -> None:
         subnet = ipaddress.ip_network("192.168.1.0/24")
-        self.assertTrue(location_matches_scope("http://192.168.1.9:80/desc.xml", "192.168.1.9", subnet))
-        self.assertFalse(location_matches_scope("http://192.168.1.20:80/desc.xml", "192.168.1.9", subnet))
-        self.assertFalse(location_matches_scope("http://example.com/desc.xml", "192.168.1.9", subnet))
+        self.assertTrue(
+            location_matches_scope(
+                "http://192.168.1.9:80/desc.xml", "192.168.1.9", subnet
+            )
+        )
+        self.assertFalse(
+            location_matches_scope(
+                "http://192.168.1.20:80/desc.xml", "192.168.1.9", subnet
+            )
+        )
+        self.assertFalse(
+            location_matches_scope("http://example.com/desc.xml", "192.168.1.9", subnet)
+        )
 
     def test_positive_float_rejects_non_positive_values(self) -> None:
         self.assertEqual(positive_float("0.5"), 0.5)

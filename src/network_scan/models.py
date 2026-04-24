@@ -3,7 +3,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import platform
 
-from network_scan.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily
+from network_scan.classification_types import (
+    ConcernLevel,
+    ConfidenceLevel,
+    DeviceFamily,
+)
 
 
 @dataclass
@@ -37,14 +41,24 @@ class DeviceRecord:
         if other.hostname and not self.hostname:
             self.hostname = other.hostname
         self.mdns_services = sorted(set(self.mdns_services + other.mdns_services))
-        self.mdns_properties.update({key: value for key, value in other.mdns_properties.items() if value})
+        self.mdns_properties.update(
+            {key: value for key, value in other.mdns_properties.items() if value}
+        )
         self.open_ports = sorted(set(self.open_ports + other.open_ports))
-        self.ssdp_headers.update({key: value for key, value in other.ssdp_headers.items() if value})
-        self.ssdp_description.update({key: value for key, value in other.ssdp_description.items() if value})
+        self.ssdp_headers.update(
+            {key: value for key, value in other.ssdp_headers.items() if value}
+        )
+        self.ssdp_description.update(
+            {key: value for key, value in other.ssdp_description.items() if value}
+        )
         self.onvif_xaddrs = sorted(set(self.onvif_xaddrs + other.onvif_xaddrs))
         self.onvif_scopes = sorted(set(self.onvif_scopes + other.onvif_scopes))
-        self.http_summary.update({key: value for key, value in other.http_summary.items() if value})
-        self.rtsp_summary.update({key: value for key, value in other.rtsp_summary.items() if value})
+        self.http_summary.update(
+            {key: value for key, value in other.http_summary.items() if value}
+        )
+        self.rtsp_summary.update(
+            {key: value for key, value in other.rtsp_summary.items() if value}
+        )
         self.evidence_tags = sorted(set(self.evidence_tags + other.evidence_tags))
 
 
@@ -63,4 +77,6 @@ class ScanSummary:
 
 
 def build_scan_summary(subnet: str, devices: list[DeviceRecord]) -> ScanSummary:
-    return ScanSummary(subnet=subnet, platform_name=platform.platform(), devices=devices)
+    return ScanSummary(
+        subnet=subnet, platform_name=platform.platform(), devices=devices
+    )

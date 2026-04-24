@@ -35,10 +35,20 @@ class _MdnsListener(ServiceListener):
                 continue
             device = self._devices.setdefault(address, DeviceRecord(ip=address))
             device.mdns_services.append(service_type)
-            device.hostname = device.hostname or (info.server.rstrip(".") if info.server else None)
+            device.hostname = device.hostname or (
+                info.server.rstrip(".") if info.server else None
+            )
             for key, value in info.properties.items():
-                decoded_key = key.decode("utf-8", errors="ignore") if isinstance(key, bytes) else str(key)
-                decoded_value = value.decode("utf-8", errors="ignore") if isinstance(value, bytes) else str(value)
+                decoded_key = (
+                    key.decode("utf-8", errors="ignore")
+                    if isinstance(key, bytes)
+                    else str(key)
+                )
+                decoded_value = (
+                    value.decode("utf-8", errors="ignore")
+                    if isinstance(value, bytes)
+                    else str(value)
+                )
                 if decoded_key and decoded_value:
                     device.mdns_properties[decoded_key] = decoded_value
 
@@ -53,7 +63,10 @@ def discover_mdns(timeout: float) -> dict[str, DeviceRecord]:
     devices: dict[str, DeviceRecord] = {}
     zeroconf = Zeroconf()
     listener = _MdnsListener(zeroconf, devices)
-    browsers = [ServiceBrowser(zeroconf, service_type, listener) for service_type in SERVICE_TYPES]
+    browsers = [
+        ServiceBrowser(zeroconf, service_type, listener)
+        for service_type in SERVICE_TYPES
+    ]
     try:
         time.sleep(min(max(timeout, 0.25), 2.0))
     finally:

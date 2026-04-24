@@ -35,5 +35,7 @@ def get_local_ipv4() -> str | None:
 def detect_local_subnet() -> ipaddress.IPv4Network:
     local_ip = get_local_ipv4()
     if not local_ip:
-        raise RuntimeError("Could not determine local IPv4 address. Pass --subnet explicitly.")
+        raise RuntimeError(
+            "Could not determine local IPv4 address. Pass --subnet explicitly."
+        )
     return ipaddress.ip_network(f"{local_ip}/24", strict=False)

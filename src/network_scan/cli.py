@@ -13,11 +13,19 @@ from network_scan.tui import RichProgressObserver, render_rich_report
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Local-only LAN camera and suspicious device inventory scanner")
-    parser.add_argument("--subnet", help="CIDR to scan; defaults to detected local subnet")
+    parser = argparse.ArgumentParser(
+        description="Local-only LAN camera and suspicious device inventory scanner"
+    )
+    parser.add_argument(
+        "--subnet", help="CIDR to scan; defaults to detected local subnet"
+    )
     parser.add_argument("--json", dest="json_path", help="Write JSON report to path")
-    parser.add_argument("--timeout", type=positive_float, default=1.0, help="Socket timeout in seconds")
-    parser.add_argument("--concurrency", type=int, default=32, help="Max concurrent probes")
+    parser.add_argument(
+        "--timeout", type=positive_float, default=1.0, help="Socket timeout in seconds"
+    )
+    parser.add_argument(
+        "--concurrency", type=int, default=32, help="Max concurrent probes"
+    )
     parser.add_argument(
         "--no-active",
         action="store_true",
@@ -28,7 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Allow scanning broader than /24 when --subnet is provided",
     )
-    parser.add_argument("--verbose", action="store_true", help="Show extra evidence fields")
+    parser.add_argument(
+        "--verbose", action="store_true", help="Show extra evidence fields"
+    )
     parser.add_argument(
         "--no-tui",
         action="store_true",
@@ -39,7 +49,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def parse_config(argv: list[str] | None = None) -> ScanConfig:
     args = build_parser().parse_args(argv)
-    subnet = validate_scan_subnet(args.subnet, args.allow_large_subnet) if args.subnet else None
+    subnet = (
+        validate_scan_subnet(args.subnet, args.allow_large_subnet)
+        if args.subnet
+        else None
+    )
     return ScanConfig(
         subnet=subnet,
         timeout=args.timeout,

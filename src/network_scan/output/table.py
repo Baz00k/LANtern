@@ -22,7 +22,10 @@ def render_table(devices: list[DeviceRecord], verbose: bool) -> str:
                 "mac": device.mac,
                 "vendor": device.vendor,
                 "hostname": device.hostname,
-                "mdns": {"services": device.mdns_services, "properties": device.mdns_properties},
+                "mdns": {
+                    "services": device.mdns_services,
+                    "properties": device.mdns_properties,
+                },
                 "ssdp": device.ssdp_description or device.ssdp_headers,
                 "onvif": {"xaddrs": device.onvif_xaddrs, "scopes": device.onvif_scopes},
                 "http": device.http_summary,
@@ -32,5 +35,7 @@ def render_table(devices: list[DeviceRecord], verbose: bool) -> str:
                 "concern": device.concern,
                 "evidence_tags": device.evidence_tags,
             }
-            lines.append(f"  details: {json.dumps(extra, ensure_ascii=True, sort_keys=True)}")
+            lines.append(
+                f"  details: {json.dumps(extra, ensure_ascii=True, sort_keys=True)}"
+            )
     return "\n".join(lines)

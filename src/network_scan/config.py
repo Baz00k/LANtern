@@ -17,7 +17,9 @@ def validate_scan_subnet(value: str, allow_large: bool) -> ipaddress.IPv4Network
     if not isinstance(network, ipaddress.IPv4Network):
         raise ValueError("Only IPv4 subnets are supported in this version.")
     if network.prefixlen < 24 and not allow_large:
-        raise ValueError("Refusing to scan broader than /24 without --allow-large-subnet.")
+        raise ValueError(
+            "Refusing to scan broader than /24 without --allow-large-subnet."
+        )
     return network
 
 

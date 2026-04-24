@@ -29,11 +29,25 @@ def classify_device(device: DeviceRecord) -> None:
     reasons: list[str] = []
     open_ports = set(device.open_ports)
     http_text = " ".join(device.http_summary.values())
-    ssdp_text = " ".join(device.ssdp_headers.values()) + " " + " ".join(device.ssdp_description.values())
-    router_signal = text_has_keywords(http_text, ROUTER_HINT_WORDS) or text_has_keywords(device.hostname, ROUTER_HINT_WORDS)
-    go2rtc_signal = text_has_keywords(http_text, GO2RTC_HINT_WORDS) or text_has_keywords(device.hostname, GO2RTC_HINT_WORDS)
-    esphome_signal = text_has_keywords(http_text, ESPHOME_HINT_WORDS) or text_has_keywords(device.hostname, ESPHOME_HINT_WORDS) or 6053 in open_ports
-    camera_stream_signal = text_has_keywords(http_text, CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS) or text_has_keywords(
+    ssdp_text = (
+        " ".join(device.ssdp_headers.values())
+        + " "
+        + " ".join(device.ssdp_description.values())
+    )
+    router_signal = text_has_keywords(
+        http_text, ROUTER_HINT_WORDS
+    ) or text_has_keywords(device.hostname, ROUTER_HINT_WORDS)
+    go2rtc_signal = text_has_keywords(
+        http_text, GO2RTC_HINT_WORDS
+    ) or text_has_keywords(device.hostname, GO2RTC_HINT_WORDS)
+    esphome_signal = (
+        text_has_keywords(http_text, ESPHOME_HINT_WORDS)
+        or text_has_keywords(device.hostname, ESPHOME_HINT_WORDS)
+        or 6053 in open_ports
+    )
+    camera_stream_signal = text_has_keywords(
+        http_text, CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS
+    ) or text_has_keywords(
         device.hostname, CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS
     )
 

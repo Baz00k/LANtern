@@ -24,7 +24,9 @@ def tcp_connect(ip: str, port: int, timeout: float) -> bool:
         sock.close()
 
 
-def active_probe(ip: str, timeout: float, stop_event: Event | None = None) -> DeviceRecord:
+def active_probe(
+    ip: str, timeout: float, stop_event: Event | None = None
+) -> DeviceRecord:
     device = DeviceRecord(ip=ip)
     for port in SCAN_PORTS:
         if stop_event is not None and stop_event.is_set():
@@ -60,11 +62,16 @@ def has_observable_evidence(device: DeviceRecord) -> bool:
     )
 
 
-def enumerate_targets(network: ipaddress.IPv4Network, known_ips: Iterable[str]) -> list[str]:
+def enumerate_targets(
+    network: ipaddress.IPv4Network, known_ips: Iterable[str]
+) -> list[str]:
     targets = {
         ip
         for ip in known_ips
-        if ipaddress.ip_address(ip) in network and not ipaddress.ip_address(ip).is_multicast
+        if ipaddress.ip_address(ip) in network
+        and not ipaddress.ip_address(ip).is_multicast
     }
     targets.update(str(ip) for ip in network.hosts())
-    return sorted(targets, key=lambda value: tuple(int(part) for part in value.split(".")))
+    return sorted(
+        targets, key=lambda value: tuple(int(part) for part in value.split("."))
+    )

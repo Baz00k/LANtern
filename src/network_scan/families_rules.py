@@ -3,7 +3,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from network_scan.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily, FamilyDecision, ReasonText
+from network_scan.classification_types import (
+    ConcernLevel,
+    ConfidenceLevel,
+    DeviceFamily,
+    FamilyDecision,
+    ReasonText,
+)
 from network_scan.families_facts import DeviceFacts
 
 
@@ -48,11 +54,40 @@ ROUTER_HINT_WORDS = {
     "web management",
     "admin password",
 }
-SMART_SPEAKER_SERVICES = {"_googlecast._tcp.local.", "_airplay._tcp.local.", "_raop._tcp.local."}
-INTERCOM_HINT_WORDS = {"doorbird", "akuvox", "2n", "intercom", "doorbell", "sip", "entry phone", "station"}
+SMART_SPEAKER_SERVICES = {
+    "_googlecast._tcp.local.",
+    "_airplay._tcp.local.",
+    "_raop._tcp.local.",
+}
+INTERCOM_HINT_WORDS = {
+    "doorbird",
+    "akuvox",
+    "2n",
+    "intercom",
+    "doorbell",
+    "sip",
+    "entry phone",
+    "station",
+}
 NVR_HINT_WORDS = {"nvr", "dvr", "surveillance", "record", "frigate"}
-ACCESS_CONTROL_HINT_WORDS = {"access", "door controller", "smart lock", "alarm", "entry", "door access", "badge", "credential", "controller"}
-REMOTE_ADMIN_HINT_WORDS = {"pikvm", "kvm", "remote admin", "management", "web management"}
+ACCESS_CONTROL_HINT_WORDS = {
+    "access",
+    "door controller",
+    "smart lock",
+    "alarm",
+    "entry",
+    "door access",
+    "badge",
+    "credential",
+    "controller",
+}
+REMOTE_ADMIN_HINT_WORDS = {
+    "pikvm",
+    "kvm",
+    "remote admin",
+    "management",
+    "web management",
+}
 
 
 def text_has_keywords(text: str | None, keywords: set[str]) -> bool:
@@ -81,7 +116,9 @@ def _intercom_match(facts: DeviceFacts) -> bool:
     has_keywords = text_has_keywords(_combined_text(facts), INTERCOM_HINT_WORDS)
     has_sip = bool({5060, 5061} & facts.open_ports)
     has_video = bool({554, 8557} & facts.open_ports)
-    return (has_keywords and (has_sip or has_video or facts.has_onvif)) or (has_sip and has_video)
+    return (has_keywords and (has_sip or has_video or facts.has_onvif)) or (
+        has_sip and has_video
+    )
 
 
 def _nvr_match(facts: DeviceFacts) -> bool:
@@ -102,11 +139,20 @@ def _remote_admin_match(facts: DeviceFacts) -> bool:
 
 
 def _go2rtc_match(facts: DeviceFacts) -> bool:
-    return 1984 in facts.open_ports and ({8554, 8555} & facts.open_ports or text_has_keywords(facts.http_text, GO2RTC_HINT_WORDS))
+    return 1984 in facts.open_ports and (
+        {8554, 8555} & facts.open_ports
+        or text_has_keywords(facts.http_text, GO2RTC_HINT_WORDS)
+    )
 
 
 def _camera_video_match(facts: DeviceFacts) -> bool:
-    return facts.has_onvif or facts.has_media_port or text_has_keywords(_combined_text(facts), CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS)
+    return (
+        facts.has_onvif
+        or facts.has_media_port
+        or text_has_keywords(
+            _combined_text(facts), CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS
+        )
+    )
 
 
 FAMILY_LABELS = {

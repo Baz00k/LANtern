@@ -19,7 +19,11 @@ class DeviceFacts:
 
 def build_device_facts(device: DeviceRecord, media_ports: set[int]) -> DeviceFacts:
     http_text = " ".join(device.http_summary.values())
-    ssdp_text = " ".join(device.ssdp_headers.values()) + " " + " ".join(device.ssdp_description.values())
+    ssdp_text = (
+        " ".join(device.ssdp_headers.values())
+        + " "
+        + " ".join(device.ssdp_description.values())
+    )
     host_text = device.hostname or ""
     onvif_text = " ".join(device.onvif_scopes) + " " + " ".join(device.onvif_xaddrs)
     open_ports = frozenset(device.open_ports)

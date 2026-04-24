@@ -20,21 +20,33 @@ from rich.text import Text
 
 
 class ScanObserver(Protocol):
-    def on_stage_started(self, stage: str, total: int | None = None, detail: str | None = None) -> None: ...
+    def on_stage_started(
+        self, stage: str, total: int | None = None, detail: str | None = None
+    ) -> None: ...
 
     def on_stage_progress(
-        self, stage: str, completed: int, total: int | None = None, detail: str | None = None
+        self,
+        stage: str,
+        completed: int,
+        total: int | None = None,
+        detail: str | None = None,
     ) -> None: ...
 
     def on_stage_finished(self, stage: str, detail: str | None = None) -> None: ...
 
 
 class NullObserver:
-    def on_stage_started(self, stage: str, total: int | None = None, detail: str | None = None) -> None:
+    def on_stage_started(
+        self, stage: str, total: int | None = None, detail: str | None = None
+    ) -> None:
         return None
 
     def on_stage_progress(
-        self, stage: str, completed: int, total: int | None = None, detail: str | None = None
+        self,
+        stage: str,
+        completed: int,
+        total: int | None = None,
+        detail: str | None = None,
     ) -> None:
         return None
 
@@ -80,7 +92,9 @@ class RichProgressObserver:
         self._tasks: dict[str, TaskID] = {}
         self.progress.start()
 
-    def on_stage_started(self, stage: str, total: int | None = None, detail: str | None = None) -> None:
+    def on_stage_started(
+        self, stage: str, total: int | None = None, detail: str | None = None
+    ) -> None:
         if stage in self._tasks:
             return
         self._tasks[stage] = self.progress.add_task(
@@ -91,7 +105,11 @@ class RichProgressObserver:
         )
 
     def on_stage_progress(
-        self, stage: str, completed: int, total: int | None = None, detail: str | None = None
+        self,
+        stage: str,
+        completed: int,
+        total: int | None = None,
+        detail: str | None = None,
     ) -> None:
         task_id = self._tasks.get(stage)
         if task_id is None:
@@ -99,7 +117,11 @@ class RichProgressObserver:
             task_id = self._tasks[stage]
         if total is not None:
             self.progress.update(task_id, total=total)
-        self.progress.update(task_id, completed=completed, detail=detail or self.progress.tasks[task_id].fields.get("detail", ""))
+        self.progress.update(
+            task_id,
+            completed=completed,
+            detail=detail or self.progress.tasks[task_id].fields.get("detail", ""),
+        )
 
     def on_stage_finished(self, stage: str, detail: str | None = None) -> None:
         task_id = self._tasks.get(stage)
