@@ -1,6 +1,6 @@
 # LAN Camera / Suspicious Device Scanner
 
-This project is a uv-managed Python CLI for scanning a local network, such as an AirBNB Wi‑Fi, to inventory nearby devices and highlight ones that look like cameras, NVRs, or unusual IoT equipment.
+This project is a uv-managed Python CLI for scanning a local network, such as an AirBNB Wi‑Fi, to inventory nearby devices and highlight privacy/security-relevant device families such as cameras, NVRs, routers/admin infrastructure, smart speakers/displays, and unusual management appliances.
 
 It is deliberately defensive and bounded:
 
@@ -11,16 +11,21 @@ It is deliberately defensive and bounded:
 - no stream access or snapshot scraping
 - short timeouts and small probe surface
 
-## What changed
+## What it classifies now
 
-The scanner is now structured as a proper Python package under `src/network_scan/` rather than a single monolithic file.
+Current family-oriented output includes categories such as:
 
-It also includes a lightweight Rich-based terminal UI that shows:
+- cameras
+- smart speakers/displays
+- smart doorbells/intercoms
+- NVRs/DVRs
+- admin infra (servers etc.)
 
-- scan stage progress
-- active host probing progress
-- approximate remaining work when totals are known
-- a colorized final report by risk level
+Each device also gets:
+
+- a confidence level
+- a concern level
+- evidence-based reasons
 
 ## Requirements
 
@@ -45,18 +50,6 @@ uv run network-scan --subnet 192.168.1.0/24 --timeout 1.0 --concurrency 32
 uv run network-scan --json report.json --verbose
 ```
 
-You can also run it as a module:
-
-```bash
-uv run python -m network_scan --help
-```
-
-For compatibility during migration, a thin wrapper still exists:
-
-```bash
-uv run python lan_camera_scan.py
-```
-
 ### Options
 
 - `--subnet CIDR` override auto-detected local subnet
@@ -68,29 +61,12 @@ uv run python lan_camera_scan.py
 - `--verbose` print raw evidence fields
 - `--no-tui` disable Rich progress UI and use plain text output
 
-## Package layout
-
-```text
-src/network_scan/
-├── cli.py
-├── config.py
-├── models.py
-├── orchestrator.py
-├── scoring.py
-├── discovery/
-├── output/
-├── parsers/
-├── probes/
-└── tui/
-```
-
-This keeps scan logic, parsing, probing, output, and terminal presentation separate and easier to maintain.
-
 ## What it checks
 
 The scanner combines several low-impact signals:
 
 - existing ARP / neighbor table entries from the OS
+- mDNS / DNS-SD service discovery for selected high-value service types
 - SSDP / UPnP discovery responses
 - ONVIF / WS-Discovery responses
 - common admin and media ports
@@ -102,19 +78,19 @@ It then assigns a transparent score and explains the reasons.
 
 ## Interpreting results
 
-The classifications are probabilistic, not proof.
+The classifications and families are probabilistic, not proof.
 
-- `likely camera/NVR` means several strong indicators lined up, such as ONVIF plus RTSP plus camera-branded metadata
-- `possible camera/media device` means there are meaningful hints, but the result still needs human judgment
-- `unknown IoT/device` means some weak signals exist, but they are not enough to confidently call it surveillance gear
-- `likely benign/known service` means the scanner found little or nothing suspicious
+The scanner now separates:
 
-The final Rich report uses color to make this easier to read quickly:
+- **family**: what kind of device it most likely is
+- **confidence**: how strong the fingerprint is
+- **concern**: how relevant it is to privacy/security
 
-- red for likely camera/NVR findings
-- yellow for possible camera/media devices
-- cyan for unknown IoT devices
-- green for likely benign devices
+Typical concern levels:
+
+- `high concern` for likely surveillance, recording, voice-assistant, or remote-admin style devices
+- `medium concern` for network/admin or access-control infrastructure
+- `low concern` or `informational` for weaker or more contextual findings
 
 ## Auto-detection note
 
@@ -124,7 +100,7 @@ When you do not pass `--subnet`, the scanner chooses a conservative guessed `/24
 
 This only helps with network-visible devices on the same segment.
 
-It can miss hidden cameras that are:
+It can miss devices that are:
 
 - on cellular uplinks
 - powered off
