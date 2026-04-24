@@ -8,7 +8,6 @@ from network_scan.families import humanize_device_family
 from network_scan.models import DeviceRecord
 from network_scan.tui.theme import risk_style
 
-
 NOISY_HTTP_CLUES = {
     "400",
     "302",
@@ -48,10 +47,12 @@ def select_http_clue(device: DeviceRecord) -> str:
     return ""
 
 
-def render_rich_report(console: Console, subnet: str, devices: list[DeviceRecord]) -> None:
+def render_rich_report(
+    console: Console, subnet: str, devices: list[DeviceRecord]
+) -> None:
     summary = Panel(
         f"[bold]Scan complete[/bold]\nSubnet: {subnet}\nDevices with evidence: {len(devices)}",
-        title="LAN Camera Scan",
+        title="LAN Scan Report",
     )
     console.print(summary)
 
