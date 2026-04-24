@@ -5,7 +5,7 @@ import ipaddress
 from threading import Event
 
 from network_scan.config import ScanConfig
-from network_scan.discovery import collect_neighbors, discover_onvif, discover_ssdp
+from network_scan.discovery import collect_neighbors, discover_mdns, discover_onvif, discover_ssdp
 from network_scan.models import DeviceRecord
 from network_scan.probes import active_probe, enumerate_targets, has_observable_evidence, reverse_dns
 from network_scan.scoring import classify_device
@@ -40,21 +40,25 @@ def run_scan(
     ssdp_devices = discover_ssdp(subnet, config.timeout, include_descriptions=not config.no_active)
     scan_observer.on_stage_finished("Discovering SSDP devices", detail=f"{len(ssdp_devices)} responses")
 
-    scan_observer.on_stage_started("Discovering ONVIF devices", detail="phase 3/4")
+    scan_observer.on_stage_started("Discovering mDNS services", detail="phase 3/5")
+    mdns_devices = discover_mdns(config.timeout)
+    scan_observer.on_stage_finished("Discovering mDNS services", detail=f"{len(mdns_devices)} responses")
+
+    scan_observer.on_stage_started("Discovering ONVIF devices", detail="phase 4/5")
     onvif_devices = discover_onvif(config.timeout)
     scan_observer.on_stage_finished("Discovering ONVIF devices", detail=f"{len(onvif_devices)} candidates")
 
     if cancellation.is_set():
         return subnet, []
 
-    for source in (ssdp_devices, onvif_devices):
+    for source in (ssdp_devices, mdns_devices, onvif_devices):
         for ip, device in source.items():
             if ipaddress.ip_address(ip) in subnet:
                 devices.setdefault(ip, DeviceRecord(ip=ip)).merge(device)
 
     if not config.no_active:
         targets = enumerate_targets(subnet, devices.keys())
-        scan_observer.on_stage_started("Actively probing hosts", total=len(targets), detail="phase 4/4")
+        scan_observer.on_stage_started("Actively probing hosts", total=len(targets), detail="phase 5/5")
         completed = 0
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, config.concurrency))
         futures: dict[concurrent.futures.Future[DeviceRecord], str] = {}
@@ -72,7 +76,7 @@ def run_scan(
                     "Actively probing hosts",
                     completed=completed,
                     total=len(targets),
-                    detail="phase 4/4",
+                    detail="phase 5/5",
                 )
         except KeyboardInterrupt:
             interrupted = True
@@ -85,7 +89,7 @@ def run_scan(
                     future.cancel()
         scan_observer.on_stage_finished("Actively probing hosts", detail=f"{len(devices)} observed")
     else:
-        scan_observer.on_stage_started("Resolving hostnames", total=len(devices), detail="phase 4/4")
+        scan_observer.on_stage_started("Resolving hostnames", total=len(devices), detail="phase 5/5")
         completed = 0
         for ip, device in devices.items():
             if cancellation.is_set():
@@ -97,7 +101,7 @@ def run_scan(
                 "Resolving hostnames",
                 completed=completed,
                 total=len(devices),
-                detail="phase 4/4",
+                detail="phase 5/5",
             )
         scan_observer.on_stage_finished("Resolving hostnames", detail="done")
 

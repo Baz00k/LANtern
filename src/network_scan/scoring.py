@@ -1,76 +1,22 @@
 from __future__ import annotations
 
+from network_scan.families import classify_device_family
+from network_scan.families_rules import (
+    CAMERA_HINT_WORDS,
+    CAMERA_STREAM_HINT_WORDS,
+    GO2RTC_HINT_WORDS,
+    ROUTER_HINT_WORDS,
+    text_has_keywords,
+)
 from network_scan.models import DeviceRecord
 from network_scan.probes.ports import MEDIA_PORTS
 
-
-CAMERA_HINT_WORDS = {
-    "cam",
-    "camera",
-    "ipcam",
-    "ipc",
-    "nvr",
-    "dvr",
-    "hik",
-    "hikvision",
-    "dahua",
-    "amcrest",
-    "reolink",
-    "axis",
-    "foscam",
-    "vivotek",
-    "wyze",
-    "arlo",
-    "nest",
-    "ring",
-    "tapo",
-    "ezviz",
-    "unifi",
-    "protect",
-}
-
-CAMERA_STREAM_HINT_WORDS = {
-    "snapshot",
-    "mjpeg",
-    "video",
-    "stream",
-    "webcam",
-}
 
 ESPHOME_HINT_WORDS = {
     "esphome",
     "esp32",
     "esp32-cam",
 }
-
-GO2RTC_HINT_WORDS = {
-    "go2rtc",
-    "/api/streams",
-    "frame.jpeg",
-    "stream.m3u8",
-}
-
-ROUTER_HINT_WORDS = {
-    "routerlogin",
-    "tplinkwifi",
-    "asusrouter",
-    "openwrt",
-    "luci",
-    "linksys",
-    "netgear",
-    "tp-link",
-    "d-link",
-    "router login",
-    "web management",
-    "admin password",
-}
-
-
-def text_has_keywords(text: str | None, keywords: set[str]) -> bool:
-    if not text:
-        return False
-    haystack = text.lower()
-    return any(word in haystack for word in keywords)
 
 
 def hostname_or_text_has_camera_hint(*values: str | None) -> bool:
@@ -141,3 +87,4 @@ def classify_device(device: DeviceRecord) -> None:
     device.score = score
     device.classification = classification
     device.reasons = reasons
+    classify_device_family(device)

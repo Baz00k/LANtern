@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 
-def risk_style(classification: str) -> str:
-    if classification == "likely camera/NVR":
+def risk_style(concern: str) -> str:
+    if concern == "high concern":
         return "bold red"
-    if classification == "possible camera/media device":
+    if concern == "medium concern":
         return "bold yellow"
-    if classification == "unknown IoT/device":
+    if concern == "low concern":
         return "cyan"
     return "green"

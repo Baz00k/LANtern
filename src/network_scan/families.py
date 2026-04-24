@@ -1,0 +1,45 @@
+from __future__ import annotations
+
+from network_scan.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily, FamilyDecision
+from network_scan.families_facts import DeviceFacts, build_device_facts
+from network_scan.families_rules import FAMILY_LABELS, FAMILY_RULES
+from network_scan.models import DeviceRecord
+from network_scan.probes.ports import MEDIA_PORTS
+
+
+def humanize_device_family(family: DeviceFamily | str) -> str:
+    if isinstance(family, str):
+        try:
+            family = DeviceFamily(family)
+        except ValueError:
+            return family.replace("_", " ").title()
+    return FAMILY_LABELS.get(family, family.value.replace("_", " ").title())
+
+
+def decide_device_family(facts: DeviceFacts) -> FamilyDecision:
+    for rule in FAMILY_RULES:
+        if rule.predicate(facts):
+            return rule.decision
+    return FamilyDecision(
+        family=DeviceFamily.UNKNOWN_IOT,
+        confidence=ConfidenceLevel.LOW,
+        concern=ConcernLevel.INFORMATIONAL,
+        reason=None,  # type: ignore[arg-type]
+        evidence_tag="",
+    )
+
+
+def apply_family_decision(device: DeviceRecord, decision: FamilyDecision) -> None:
+    device.device_family = decision.family
+    device.confidence = decision.confidence
+    device.concern = decision.concern
+    if decision.evidence_tag:
+        device.evidence_tags = sorted(set(device.evidence_tags + [decision.evidence_tag]))
+    if decision.reason:
+        device.reasons = sorted(set(device.reasons + [decision.reason]))
+
+
+def classify_device_family(device: DeviceRecord) -> None:
+    facts = build_device_facts(device, media_ports=set(MEDIA_PORTS))
+    decision = decide_device_family(facts)
+    apply_family_decision(device, decision)
