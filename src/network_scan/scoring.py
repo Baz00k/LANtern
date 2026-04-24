@@ -119,7 +119,10 @@ def classify_device(device: DeviceRecord) -> None:
         score += 1
         reasons.append("go2rtc-style media relay port combination detected")
 
-    if esphome_signal and camera_stream_signal:
+    if 6053 in open_ports and ({8080, 8081} & open_ports):
+        score += 4
+        reasons.append("ESPHome service paired with camera web ports")
+    elif esphome_signal and camera_stream_signal:
         score += 4
         reasons.append("ESPHome device also exposes camera/stream indicators")
 
