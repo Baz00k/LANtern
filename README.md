@@ -1,6 +1,6 @@
 # LANtern
 
-LANtern is a uv-managed Python CLI that shines light on devices visible on your LAN. It can scan a local network, such as an AirBNB Wi‑Fi, to inventory nearby devices and highlight privacy/security-relevant device families such as cameras, NVRs, routers/admin infrastructure, smart speakers/displays, and unusual management appliances.
+LANtern is a Python CLI that shines light on devices visible on your LAN. It can scan a local network, such as an AirBNB Wi‑Fi, to inventory nearby devices and highlight privacy/security-relevant device families such as cameras, NVRs, routers/admin infrastructure, smart speakers/displays, and unusual management appliances.
 
 It is deliberately defensive and bounded:
 
