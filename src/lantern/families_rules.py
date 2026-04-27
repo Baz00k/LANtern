@@ -3,14 +3,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from network_scan.classification_types import (
+from lantern.classification_types import (
     ConcernLevel,
     ConfidenceLevel,
     DeviceFamily,
     FamilyDecision,
     ReasonText,
 )
-from network_scan.families_facts import DeviceFacts
+from lantern.families_facts import DeviceFacts
 
 
 CAMERA_HINT_WORDS = {

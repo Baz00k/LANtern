@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import textwrap
 
-from network_scan.discovery.ssdp import send_udp_probe
-from network_scan.models import DeviceRecord
-from network_scan.parsers import parse_onvif_probe_match
+from lantern.discovery.ssdp import send_udp_probe
+from lantern.models import DeviceRecord
+from lantern.parsers import parse_onvif_probe_match
 
 
 def discover_onvif(timeout: float) -> dict[str, DeviceRecord]:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from network_scan.models import DeviceRecord
+from lantern.models import DeviceRecord
 
 
 @dataclass(frozen=True)

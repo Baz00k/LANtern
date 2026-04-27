@@ -6,7 +6,7 @@ import time
 from zeroconf import ServiceBrowser, ServiceListener, Zeroconf
 from zeroconf._exceptions import NotRunningException
 
-from network_scan.models import DeviceRecord
+from lantern.models import DeviceRecord
 
 
 SERVICE_TYPES = [

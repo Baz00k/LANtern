@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import platform
 
-from network_scan.classification_types import (
+from lantern.classification_types import (
     ConcernLevel,
     ConfidenceLevel,
     DeviceFamily,

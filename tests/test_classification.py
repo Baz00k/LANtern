@@ -1,13 +1,13 @@
 import unittest
 
-from network_scan.classification_types import (
+from lantern.classification_types import (
     ConcernLevel,
     ConfidenceLevel,
     DeviceFamily,
     ReasonText,
 )
-from network_scan.probes import has_observable_evidence
-from network_scan.scoring import classify_device
+from lantern.probes import has_observable_evidence
+from lantern.scoring import classify_device
 from tests.helpers import make_device
 
 

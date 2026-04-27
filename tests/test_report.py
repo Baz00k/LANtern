@@ -1,13 +1,13 @@
 import json
 import unittest
 
-from network_scan.classification_types import (
+from lantern.classification_types import (
     ConcernLevel,
     ConfidenceLevel,
     DeviceFamily,
     ReasonText,
 )
-from network_scan.output.table import render_table
+from lantern.output.table import render_table
 from tests.helpers import make_device
 
 

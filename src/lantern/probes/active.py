@@ -5,11 +5,11 @@ import socket
 from threading import Event
 from typing import Iterable
 
-from network_scan.models import DeviceRecord
-from network_scan.probes.dns import reverse_dns
-from network_scan.probes.http import probe_http
-from network_scan.probes.ports import HTTP_PORTS, MEDIA_PORTS, SCAN_PORTS
-from network_scan.probes.rtsp import probe_rtsp
+from lantern.models import DeviceRecord
+from lantern.probes.dns import reverse_dns
+from lantern.probes.http import probe_http
+from lantern.probes.ports import HTTP_PORTS, MEDIA_PORTS, SCAN_PORTS
+from lantern.probes.rtsp import probe_rtsp
 
 
 def tcp_connect(ip: str, port: int, timeout: float) -> bool:

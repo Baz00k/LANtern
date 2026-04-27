@@ -7,8 +7,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from network_scan.models import DeviceRecord
-from network_scan.parsers import parse_ssdp_headers
+from lantern.models import DeviceRecord
+from lantern.parsers import parse_ssdp_headers
 
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):

@@ -1,6 +1,6 @@
 import unittest
 
-from network_scan.models import build_scan_summary
+from lantern.models import build_scan_summary
 from tests.helpers import make_device
 
 

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import re
 
-from network_scan.models import DeviceRecord
-from network_scan.parsers.arp import normalize_mac
+from lantern.models import DeviceRecord
+from lantern.parsers.arp import normalize_mac
 
 
 def parse_ip_neigh_output(text: str) -> list[DeviceRecord]:

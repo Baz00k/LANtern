@@ -1,6 +1,6 @@
-# LAN Camera / Suspicious Device Scanner
+# LANtern
 
-This project is a uv-managed Python CLI for scanning a local network, such as an AirBNB Wi‑Fi, to inventory nearby devices and highlight privacy/security-relevant device families such as cameras, NVRs, routers/admin infrastructure, smart speakers/displays, and unusual management appliances.
+LANtern is a uv-managed Python CLI that shines light on devices visible on your LAN. It can scan a local network, such as an AirBNB Wi‑Fi, to inventory nearby devices and highlight privacy/security-relevant device families such as cameras, NVRs, routers/admin infrastructure, smart speakers/displays, and unusual management appliances.
 
 It is deliberately defensive and bounded:
 
@@ -43,10 +43,10 @@ uv sync
 Run the scanner:
 
 ```bash
-uv run network-scan
-uv run network-scan --no-active
-uv run network-scan --subnet 192.168.1.0/24 --timeout 1.0 --concurrency 32
-uv run network-scan --json report.json --verbose
+uv run lantern
+uv run lantern --no-active
+uv run lantern --subnet 192.168.1.0/24 --timeout 1.0 --concurrency 32
+uv run lantern --json report.json --verbose
 ```
 
 ### Options
@@ -117,7 +117,7 @@ Use this only on networks you are connected to and reasonably authorized to insp
 
 ```bash
 uv run python -m unittest discover -s tests
-uv run python -m py_compile src/network_scan/*.py
+uv run python -m compileall src/lantern
 ```
 
 # Formatting

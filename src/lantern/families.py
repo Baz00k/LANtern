@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from network_scan.classification_types import (
+from lantern.classification_types import (
     ConcernLevel,
     ConfidenceLevel,
     DeviceFamily,
     FamilyDecision,
 )
-from network_scan.families_facts import DeviceFacts, build_device_facts
-from network_scan.families_rules import CAMERA_EVIDENCE_RULES, FAMILY_LABELS, FAMILY_RULES
-from network_scan.models import DeviceRecord
-from network_scan.probes.ports import MEDIA_PORTS
+from lantern.families_facts import DeviceFacts, build_device_facts
+from lantern.families_rules import CAMERA_EVIDENCE_RULES, FAMILY_LABELS, FAMILY_RULES
+from lantern.models import DeviceRecord
+from lantern.probes.ports import MEDIA_PORTS
 
 
 def humanize_device_family(family: DeviceFamily | str) -> str:

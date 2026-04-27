@@ -3,8 +3,8 @@ from ipaddress import ip_address
 from threading import Event
 from unittest import mock
 
-from network_scan.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily
-from network_scan.orchestrator import device_sort_key, has_reportable_risk, run_scan
+from lantern.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily
+from lantern.orchestrator import device_sort_key, has_reportable_risk, run_scan
 from tests.helpers import make_device
 
 

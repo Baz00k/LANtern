@@ -2,14 +2,14 @@ import unittest
 
 import ipaddress
 
-from network_scan.discovery.ssdp import location_matches_scope
-from network_scan.parsers import (
+from lantern.discovery.ssdp import location_matches_scope
+from lantern.parsers import (
     parse_arp_output,
     parse_ip_neigh_output,
     parse_onvif_probe_match,
     parse_ssdp_headers,
 )
-from network_scan.config import positive_float
+from lantern.config import positive_float
 
 
 class ParsingTests(unittest.TestCase):

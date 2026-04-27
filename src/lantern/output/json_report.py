@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from network_scan.models import DeviceRecord, build_scan_summary
+from lantern.models import DeviceRecord, build_scan_summary
 
 
 def write_json(path: str, devices: list[DeviceRecord], subnet: str) -> None:

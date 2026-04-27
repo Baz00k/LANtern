@@ -2,7 +2,7 @@ import unittest
 
 from rich.console import Console
 
-from network_scan.tui.progress import (
+from lantern.tui.progress import (
     CountOrStatusColumn,
     DetailColumn,
     RichProgressObserver,

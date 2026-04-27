@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from network_scan.families import classify_device_family
-from network_scan.models import DeviceRecord
+from lantern.families import classify_device_family
+from lantern.models import DeviceRecord
 
 
 def classify_device(device: DeviceRecord) -> None:

@@ -6,10 +6,10 @@ from threading import Event
 
 from rich.console import Console
 
-from network_scan.config import ScanConfig, positive_float, validate_scan_subnet
-from network_scan.orchestrator import run_scan
-from network_scan.output import render_table, write_json
-from network_scan.tui import RichProgressObserver, render_rich_report
+from lantern.config import ScanConfig, positive_float, validate_scan_subnet
+from lantern.orchestrator import run_scan
+from lantern.output import render_table, write_json
+from lantern.tui import RichProgressObserver, render_rich_report
 
 
 def build_parser() -> argparse.ArgumentParser:

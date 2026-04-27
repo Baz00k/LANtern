@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from network_scan.models import DeviceRecord
+from lantern.models import DeviceRecord
 
 
 def normalize_mac(value: str) -> str:

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 
-from network_scan.families import humanize_device_family
-from network_scan.models import DeviceRecord
+from lantern.families import humanize_device_family
+from lantern.models import DeviceRecord
 
 
 def render_table(devices: list[DeviceRecord], verbose: bool) -> str:

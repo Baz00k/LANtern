@@ -4,9 +4,9 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from network_scan.families import humanize_device_family
-from network_scan.models import DeviceRecord
-from network_scan.tui.theme import risk_style
+from lantern.families import humanize_device_family
+from lantern.models import DeviceRecord
+from lantern.tui.theme import risk_style
 
 
 def render_rich_report(

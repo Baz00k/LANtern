@@ -1,7 +1,7 @@
 [project]
-name = "network-scan"
+name = "lantern"
 version = "0.1.0"
-description = "CLI for scanning a local network for cameras and unusual IoT devices"
+description = "LANtern: a defensive CLI that shines light on privacy-relevant LAN devices"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-network-scan = "network_scan:main"
+lantern = "lantern:main"
 
 [build-system]
 requires = ["uv_build>=0.11.7,<0.12.0"]

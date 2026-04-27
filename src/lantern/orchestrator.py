@@ -4,24 +4,24 @@ import concurrent.futures
 import ipaddress
 from threading import Event
 
-from network_scan.config import ScanConfig
-from network_scan.classification_types import ConcernLevel, ConfidenceLevel
-from network_scan.discovery import (
+from lantern.config import ScanConfig
+from lantern.classification_types import ConcernLevel, ConfidenceLevel
+from lantern.discovery import (
     collect_neighbors,
     discover_mdns,
     discover_onvif,
     discover_ssdp,
 )
-from network_scan.models import DeviceRecord
-from network_scan.probes import (
+from lantern.models import DeviceRecord
+from lantern.probes import (
     active_probe,
     enumerate_targets,
     has_observable_evidence,
     reverse_dns,
 )
-from network_scan.scoring import classify_device
-from network_scan.tui import NullObserver, ScanObserver
-from network_scan.utils import detect_local_subnet
+from lantern.scoring import classify_device
+from lantern.tui import NullObserver, ScanObserver
+from lantern.utils import detect_local_subnet
 
 
 CONCERN_SORT = {

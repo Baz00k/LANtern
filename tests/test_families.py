@@ -1,12 +1,12 @@
 import unittest
 
-from network_scan.classification_types import (
+from lantern.classification_types import (
     ConcernLevel,
     ConfidenceLevel,
     DeviceFamily,
     ReasonText,
 )
-from network_scan.families import classify_device_family, humanize_device_family
+from lantern.families import classify_device_family, humanize_device_family
 from tests.helpers import make_device
 
 
