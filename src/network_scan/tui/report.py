@@ -20,20 +20,16 @@ def render_rich_report(
 
     table = Table(title="Risk Report")
     table.add_column("IP", style="cyan")
-    table.add_column("Family")
     table.add_column("Concern")
-    table.add_column("Confidence")
-    table.add_column("Score", justify="right")
+    table.add_column("Family")
     table.add_column("Open Ports")
-    table.add_column("Reasons")
+    table.add_column("Why")
 
     for device in devices:
         table.add_row(
             device.ip,
-            humanize_device_family(device.device_family),
             f"[{risk_style(device.concern)}]{device.concern}[/{risk_style(device.concern)}]",
-            device.confidence,
-            str(device.score),
+            humanize_device_family(device.device_family),
             ",".join(str(port) for port in device.open_ports) or "-",
             "; ".join(device.reasons) or "No strong indicators",
         )

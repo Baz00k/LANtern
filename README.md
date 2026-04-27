@@ -23,7 +23,6 @@ Current family-oriented output includes categories such as:
 
 Each device also gets:
 
-- a confidence level
 - a concern level
 - evidence-based reasons
 
@@ -83,8 +82,8 @@ The classifications and families are probabilistic, not proof.
 The scanner now separates:
 
 - **family**: what kind of device it most likely is
-- **confidence**: how strong the fingerprint is
 - **concern**: how relevant it is to privacy/security
+- **confidence** and **score**: diagnostic detail available in verbose/JSON output
 
 Typical concern levels:
 
