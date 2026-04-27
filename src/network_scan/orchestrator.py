@@ -47,6 +47,14 @@ def device_sort_key(device: DeviceRecord) -> tuple[int, int, str, ipaddress.IPv4
     )
 
 
+def has_reportable_risk(device: DeviceRecord) -> bool:
+    return bool(
+        device.reasons
+        or device.evidence_tags
+        or device.concern != ConcernLevel.INFORMATIONAL
+    )
+
+
 def resolve_subnet(config: ScanConfig) -> ipaddress.IPv4Network:
     return config.subnet if config.subnet is not None else detect_local_subnet()
 
@@ -174,5 +182,6 @@ def run_scan(
     ]
     for device in results:
         classify_device(device)
+    results = [device for device in results if has_reportable_risk(device)]
     results.sort(key=device_sort_key)
     return subnet, results

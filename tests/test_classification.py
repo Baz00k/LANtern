@@ -30,7 +30,7 @@ class TypedClassificationTests(unittest.TestCase):
     def test_generic_https_only_is_informational_unknown(self) -> None:
         device = make_device(open_ports=[443])
         classify_device(device)
-        self.assertEqual(device.device_family, DeviceFamily.UNKNOWN_IOT)
+        self.assertEqual(device.device_family, DeviceFamily.OBSERVED_HOST)
         self.assertEqual(device.concern, ConcernLevel.INFORMATIONAL)
         self.assertEqual(device.reasons, [])
 
@@ -66,7 +66,7 @@ class TypedClassificationTests(unittest.TestCase):
             open_ports=[80, 6053], http_summary={"80_title": "ESPHome"}
         )
         classify_device(device)
-        self.assertEqual(device.device_family, DeviceFamily.UNKNOWN_IOT)
+        self.assertEqual(device.device_family, DeviceFamily.OBSERVED_HOST)
         self.assertEqual(device.concern, ConcernLevel.INFORMATIONAL)
         self.assertNotIn(ReasonText.ESPHOME_CAMERA_PORTS, device.reasons)
         self.assertNotIn(ReasonText.ESPHOME_CAMERA_TEXT, device.reasons)

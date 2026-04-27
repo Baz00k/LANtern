@@ -28,6 +28,8 @@ def discover_onvif(timeout: float) -> dict[str, DeviceRecord]:
     devices: dict[str, DeviceRecord] = {}
     for ip, payload in send_udp_probe(("239.255.255.250", 3702), probe, timeout):
         xaddrs, scopes = parse_onvif_probe_match(payload)
+        if not xaddrs and not scopes:
+            continue
         device = devices.setdefault(ip, DeviceRecord(ip=ip))
         device.onvif_xaddrs = xaddrs
         device.onvif_scopes = scopes

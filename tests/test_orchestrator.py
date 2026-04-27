@@ -4,7 +4,7 @@ from threading import Event
 from unittest import mock
 
 from network_scan.classification_types import ConcernLevel, ConfidenceLevel, DeviceFamily
-from network_scan.orchestrator import device_sort_key, run_scan
+from network_scan.orchestrator import device_sort_key, has_reportable_risk, run_scan
 from tests.helpers import make_device
 
 
@@ -35,7 +35,7 @@ class OrchestratorTests(unittest.TestCase):
             ip="192.168.1.1",
             concern=ConcernLevel.INFORMATIONAL,
             confidence=ConfidenceLevel.HIGH,
-            device_family=DeviceFamily.UNKNOWN_IOT,
+            device_family=DeviceFamily.OBSERVED_HOST,
         )
 
         devices = [informational, medium_confidence, high_confidence]
@@ -43,6 +43,16 @@ class OrchestratorTests(unittest.TestCase):
 
         self.assertEqual([device.ip for device in devices], ["192.168.1.20", "192.168.1.10", "192.168.1.1"])
         self.assertEqual(device_sort_key(high_confidence)[-1], ip_address("192.168.1.20"))
+
+    def test_no_reason_informational_observed_host_is_not_reportable(self) -> None:
+        device = make_device(mac="aa:bb:cc:dd:ee:ff")
+        self.assertFalse(has_reportable_risk(device))
+
+    def test_reasoned_or_non_informational_device_is_reportable(self) -> None:
+        reasoned = make_device(reasons=["ONVIF/WS-Discovery response detected"])
+        concerning = make_device(concern=ConcernLevel.MEDIUM)
+        self.assertTrue(has_reportable_risk(reasoned))
+        self.assertTrue(has_reportable_risk(concerning))
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ class DeviceFacts:
     rtsp_text: str
     open_ports: frozenset[int]
     mdns_services: frozenset[str]
+    mdns_text: str
     has_onvif: bool
     has_media_port: bool
     has_rtsp_response: bool
@@ -31,6 +32,7 @@ def build_device_facts(device: DeviceRecord, media_ports: set[int]) -> DeviceFac
     rtsp_text = " ".join(device.rtsp_summary.values())
     open_ports = frozenset(device.open_ports)
     mdns_services = frozenset(device.mdns_services)
+    mdns_text = " ".join(device.mdns_properties.values())
     has_onvif = bool(device.onvif_xaddrs or device.onvif_scopes)
     has_media_port = any(port in open_ports for port in media_ports)
     has_rtsp_response = bool(device.rtsp_summary)
@@ -42,6 +44,7 @@ def build_device_facts(device: DeviceRecord, media_ports: set[int]) -> DeviceFac
         rtsp_text=rtsp_text,
         open_ports=open_ports,
         mdns_services=mdns_services,
+        mdns_text=mdns_text,
         has_onvif=has_onvif,
         has_media_port=has_media_port,
         has_rtsp_response=has_rtsp_response,

@@ -25,7 +25,7 @@ class DeviceRecord:
     onvif_scopes: list[str] = field(default_factory=list)
     http_summary: dict[str, str] = field(default_factory=dict)
     rtsp_summary: dict[str, str] = field(default_factory=dict)
-    device_family: DeviceFamily = DeviceFamily.UNKNOWN_IOT
+    device_family: DeviceFamily = DeviceFamily.OBSERVED_HOST
     confidence: ConfidenceLevel = ConfidenceLevel.LOW
     concern: ConcernLevel = ConcernLevel.INFORMATIONAL
     evidence_tags: list[str] = field(default_factory=list)

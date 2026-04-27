@@ -19,6 +19,27 @@ class FamilyClassificationTests(unittest.TestCase):
         self.assertEqual(device.confidence.value, "high")
         self.assertIn(ReasonText.SMART_SPEAKER, device.reasons)
 
+    def test_airplay_alone_does_not_become_smart_speaker(self) -> None:
+        device = make_device(mdns_services=["_airplay._tcp.local."])
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.OBSERVED_HOST)
+        self.assertNotIn(ReasonText.SMART_SPEAKER, device.reasons)
+
+    def test_raop_alone_does_not_become_smart_speaker(self) -> None:
+        device = make_device(mdns_services=["_raop._tcp.local."])
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.OBSERVED_HOST)
+        self.assertNotIn(ReasonText.SMART_SPEAKER, device.reasons)
+
+    def test_airplay_with_homepod_metadata_becomes_smart_speaker(self) -> None:
+        device = make_device(
+            mdns_services=["_airplay._tcp.local."],
+            mdns_properties={"model": "HomePod"},
+        )
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.SMART_SPEAKER_DISPLAY)
+        self.assertIn(ReasonText.SMART_SPEAKER, device.reasons)
+
     def test_go2rtc_maps_to_recording_hub_family(self) -> None:
         device = make_device(
             open_ports=[1984, 8554], http_summary={"1984_title": "go2rtc"}
@@ -85,6 +106,21 @@ class FamilyClassificationTests(unittest.TestCase):
         classify_device_family(device)
         self.assertEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
         self.assertEqual(device.concern, ConcernLevel.MEDIUM)
+
+    def test_unifi_network_controller_is_not_access_control(self) -> None:
+        device = make_device(http_summary={"443_title": "UniFi Network Controller"})
+        classify_device_family(device)
+        self.assertNotEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
+
+    def test_access_denied_text_is_not_access_control(self) -> None:
+        device = make_device(http_summary={"443_body": "Access denied"})
+        classify_device_family(device)
+        self.assertNotEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
+
+    def test_generic_controller_with_vnc_is_not_access_control(self) -> None:
+        device = make_device(open_ports=[80, 81, 443, 5900], http_summary={"80_title": "Controller"})
+        classify_device_family(device)
+        self.assertNotEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
 
     def test_pikvm_text_maps_to_remote_admin_appliance(self) -> None:
         device = make_device(

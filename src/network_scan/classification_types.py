@@ -5,7 +5,7 @@ from enum import StrEnum
 
 
 class DeviceFamily(StrEnum):
-    UNKNOWN_IOT = "unknown_iot"
+    OBSERVED_HOST = "observed_host"
     CAMERA_VIDEO_SOURCE = "likely_camera_or_video_source"
     SMART_SPEAKER_DISPLAY = "smart_speaker_or_display"
     IP_INTERCOM_DOORBELL = "ip_intercom_or_doorbell"

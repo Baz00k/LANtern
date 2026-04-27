@@ -26,7 +26,7 @@ def decide_device_family(facts: DeviceFacts) -> FamilyDecision:
         if rule.predicate(facts):
             return rule.decision
     return FamilyDecision(
-        family=DeviceFamily.UNKNOWN_IOT,
+        family=DeviceFamily.OBSERVED_HOST,
         confidence=ConfidenceLevel.LOW,
         concern=ConcernLevel.INFORMATIONAL,
         reason=None,  # type: ignore[arg-type]

@@ -54,10 +54,17 @@ ROUTER_HINT_WORDS = {
     "web management",
     "admin password",
 }
-SMART_SPEAKER_SERVICES = {
-    "_googlecast._tcp.local.",
-    "_airplay._tcp.local.",
-    "_raop._tcp.local.",
+GOOGLE_CAST_SERVICE = "_googlecast._tcp.local."
+AIRPLAY_SERVICES = {"_airplay._tcp.local.", "_raop._tcp.local."}
+AIRPLAY_MEDIA_HINT_WORDS = {
+    "homepod",
+    "apple tv",
+    "appletv",
+    "sonos",
+    "bose",
+    "speaker",
+    "display",
+    "receiver",
 }
 INTERCOM_HINT_WORDS = {
     "doorbird",
@@ -97,15 +104,13 @@ RECORDER_VENDOR_HINT_WORDS = {
     "digital video recorder",
 }
 ACCESS_CONTROL_HINT_WORDS = {
-    "access",
+    "access control",
     "door controller",
     "smart lock",
-    "alarm",
-    "entry",
     "door access",
-    "badge",
-    "credential",
-    "controller",
+    "badge reader",
+    "credential reader",
+    "entry controller",
 }
 REMOTE_ADMIN_HINT_WORDS = {
     "pikvm",
@@ -152,11 +157,16 @@ class EvidenceRule:
 
 
 def _combined_text(facts: DeviceFacts) -> str:
-    return f"{facts.http_text} {facts.ssdp_text} {facts.host_text} {facts.onvif_text}".strip()
+    return f"{facts.http_text} {facts.ssdp_text} {facts.host_text} {facts.onvif_text} {facts.mdns_text}".strip()
 
 
 def _smart_speaker_match(facts: DeviceFacts) -> bool:
-    return bool(facts.mdns_services & SMART_SPEAKER_SERVICES)
+    has_google_cast = GOOGLE_CAST_SERVICE in facts.mdns_services
+    has_airplay = bool(facts.mdns_services & AIRPLAY_SERVICES)
+    has_media_metadata = text_has_keywords(
+        f"{facts.mdns_text} {facts.host_text}", AIRPLAY_MEDIA_HINT_WORDS
+    )
+    return has_google_cast or (has_airplay and has_media_metadata)
 
 
 def _intercom_match(facts: DeviceFacts) -> bool:
@@ -287,7 +297,7 @@ def _router_admin_match(facts: DeviceFacts) -> bool:
 
 
 FAMILY_LABELS = {
-    DeviceFamily.UNKNOWN_IOT: "Unknown IoT",
+    DeviceFamily.OBSERVED_HOST: "Observed Host",
     DeviceFamily.CAMERA_VIDEO_SOURCE: "Camera / Video Source",
     DeviceFamily.SMART_SPEAKER_DISPLAY: "Smart Speaker / Display",
     DeviceFamily.IP_INTERCOM_DOORBELL: "IP Intercom / Doorbell",
