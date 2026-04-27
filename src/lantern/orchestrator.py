@@ -38,7 +38,9 @@ CONFIDENCE_SORT = {
 }
 
 
-def device_sort_key(device: DeviceRecord) -> tuple[int, int, str, ipaddress.IPv4Address]:
+def device_sort_key(
+    device: DeviceRecord,
+) -> tuple[int, int, str, ipaddress.IPv4Address]:
     return (
         CONCERN_SORT[device.concern],
         CONFIDENCE_SORT[device.confidence],

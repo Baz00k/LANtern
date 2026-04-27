@@ -74,7 +74,9 @@ class FamilyClassificationTests(unittest.TestCase):
         self.assertIn(ReasonText.BLUE_IRIS_RECORDER, device.reasons)
 
     def test_synology_surveillance_text_maps_to_recording_hub_family(self) -> None:
-        device = make_device(http_summary={"5000_title": "Synology Surveillance Station"})
+        device = make_device(
+            http_summary={"5000_title": "Synology Surveillance Station"}
+        )
         classify_device_family(device)
         self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
         self.assertIn(ReasonText.SYNOLOGY_SURVEILLANCE, device.reasons)
@@ -86,7 +88,9 @@ class FamilyClassificationTests(unittest.TestCase):
         self.assertIn(ReasonText.RECORDER_VENDOR, device.reasons)
 
     def test_generic_port_5000_alone_does_not_map_to_recording_hub(self) -> None:
-        device = make_device(open_ports=[5000], http_summary={"5000_title": "Flask App"})
+        device = make_device(
+            open_ports=[5000], http_summary={"5000_title": "Flask App"}
+        )
         classify_device_family(device)
         self.assertNotEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
         self.assertNotIn(ReasonText.FRIGATE_RECORDER, device.reasons)
@@ -110,17 +114,25 @@ class FamilyClassificationTests(unittest.TestCase):
     def test_unifi_network_controller_is_not_access_control(self) -> None:
         device = make_device(http_summary={"443_title": "UniFi Network Controller"})
         classify_device_family(device)
-        self.assertNotEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
+        self.assertNotEqual(
+            device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER
+        )
 
     def test_access_denied_text_is_not_access_control(self) -> None:
         device = make_device(http_summary={"443_body": "Access denied"})
         classify_device_family(device)
-        self.assertNotEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
+        self.assertNotEqual(
+            device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER
+        )
 
     def test_generic_controller_with_vnc_is_not_access_control(self) -> None:
-        device = make_device(open_ports=[80, 81, 443, 5900], http_summary={"80_title": "Controller"})
+        device = make_device(
+            open_ports=[80, 81, 443, 5900], http_summary={"80_title": "Controller"}
+        )
         classify_device_family(device)
-        self.assertNotEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
+        self.assertNotEqual(
+            device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER
+        )
 
     def test_pikvm_text_maps_to_remote_admin_appliance(self) -> None:
         device = make_device(
@@ -139,13 +151,17 @@ class FamilyClassificationTests(unittest.TestCase):
         self.assertEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)
         self.assertIn(ReasonText.MANAGEMENT_CONTROLLER, device.reasons)
 
-    def test_generic_vnc_port_alone_does_not_map_to_remote_admin_appliance(self) -> None:
+    def test_generic_vnc_port_alone_does_not_map_to_remote_admin_appliance(
+        self,
+    ) -> None:
         device = make_device(open_ports=[5900])
         classify_device_family(device)
         self.assertNotEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)
         self.assertNotIn(ReasonText.KVM_OVER_IP, device.reasons)
 
-    def test_generic_management_text_does_not_map_to_remote_admin_appliance(self) -> None:
+    def test_generic_management_text_does_not_map_to_remote_admin_appliance(
+        self,
+    ) -> None:
         device = make_device(http_summary={"443_title": "Device Management"})
         classify_device_family(device)
         self.assertNotEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)

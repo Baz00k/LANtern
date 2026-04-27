@@ -12,7 +12,9 @@ from tests.helpers import make_device
 
 
 class PlainReportTests(unittest.TestCase):
-    def test_default_report_is_concern_first_without_internal_score_or_confidence(self) -> None:
+    def test_default_report_is_concern_first_without_internal_score_or_confidence(
+        self,
+    ) -> None:
         device = make_device(
             open_ports=[5000, 8554],
             device_family=DeviceFamily.NVR_DVR_RECORDING_HUB,
@@ -36,7 +38,9 @@ class PlainReportTests(unittest.TestCase):
         self.assertNotIn("confidence", report)
         self.assertNotIn("score", report)
 
-    def test_verbose_report_keeps_typed_diagnostics_without_score_or_classification(self) -> None:
+    def test_verbose_report_keeps_typed_diagnostics_without_score_or_classification(
+        self,
+    ) -> None:
         device = make_device(
             device_family=DeviceFamily.NVR_DVR_RECORDING_HUB,
             concern=ConcernLevel.HIGH,
@@ -46,7 +50,9 @@ class PlainReportTests(unittest.TestCase):
         )
 
         report = render_table([device], verbose=True)
-        details_line = next(line for line in report.splitlines() if line.startswith("  details: "))
+        details_line = next(
+            line for line in report.splitlines() if line.startswith("  details: ")
+        )
         details = json.loads(details_line.removeprefix("  details: "))
 
         self.assertEqual(details["confidence"], ConfidenceLevel.HIGH)

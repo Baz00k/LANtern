@@ -41,8 +41,13 @@ class OrchestratorTests(unittest.TestCase):
         devices = [informational, medium_confidence, high_confidence]
         devices.sort(key=device_sort_key)
 
-        self.assertEqual([device.ip for device in devices], ["192.168.1.20", "192.168.1.10", "192.168.1.1"])
-        self.assertEqual(device_sort_key(high_confidence)[-1], ip_address("192.168.1.20"))
+        self.assertEqual(
+            [device.ip for device in devices],
+            ["192.168.1.20", "192.168.1.10", "192.168.1.1"],
+        )
+        self.assertEqual(
+            device_sort_key(high_confidence)[-1], ip_address("192.168.1.20")
+        )
 
     def test_no_reason_informational_observed_host_is_not_reportable(self) -> None:
         device = make_device(mac="aa:bb:cc:dd:ee:ff")

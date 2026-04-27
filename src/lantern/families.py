@@ -49,7 +49,9 @@ def apply_family_decision(device: DeviceRecord, decision: FamilyDecision) -> Non
 def apply_evidence_rules(device: DeviceRecord, facts: DeviceFacts) -> None:
     for rule in CAMERA_EVIDENCE_RULES:
         if rule.predicate(facts):
-            device.evidence_tags = sorted(set(device.evidence_tags + [rule.evidence_tag]))
+            device.evidence_tags = sorted(
+                set(device.evidence_tags + [rule.evidence_tag])
+            )
             device.reasons = sorted(set(device.reasons + [rule.reason]))
 
 

@@ -185,7 +185,10 @@ def _nvr_match(facts: DeviceFacts) -> bool:
 
 def _frigate_match(facts: DeviceFacts) -> bool:
     text = _combined_text(facts)
-    return text_has_keywords(text, FRIGATE_HINT_WORDS) or len(facts.open_ports & FRIGATE_PORTS) >= 3
+    return (
+        text_has_keywords(text, FRIGATE_HINT_WORDS)
+        or len(facts.open_ports & FRIGATE_PORTS) >= 3
+    )
 
 
 def _blue_iris_match(facts: DeviceFacts) -> bool:
@@ -280,7 +283,8 @@ def _esphome_match(facts: DeviceFacts) -> bool:
 
 def _camera_stream_match(facts: DeviceFacts) -> bool:
     return text_has_keywords(
-        f"{facts.http_text} {facts.host_text}", CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS
+        f"{facts.http_text} {facts.host_text}",
+        CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS,
     )
 
 
@@ -347,7 +351,9 @@ CAMERA_EVIDENCE_RULES: tuple[EvidenceRule, ...] = (
     ),
     EvidenceRule(
         name="go2rtc ports",
-        predicate=lambda facts: 1984 in facts.open_ports and bool({8554, 8555} & facts.open_ports),
+        predicate=lambda facts: (
+            1984 in facts.open_ports and bool({8554, 8555} & facts.open_ports)
+        ),
         reason=ReasonText.GO2RTC_PORTS,
         evidence_tag="go2rtc_ports",
     ),
