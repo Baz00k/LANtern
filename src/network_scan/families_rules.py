@@ -69,7 +69,33 @@ INTERCOM_HINT_WORDS = {
     "entry phone",
     "station",
 }
-NVR_HINT_WORDS = {"nvr", "dvr", "surveillance", "record", "frigate"}
+NVR_HINT_WORDS = {
+    "nvr",
+    "dvr",
+    "surveillance",
+    "record",
+    "recorder",
+    "recordings",
+    "frigate",
+}
+FRIGATE_HINT_WORDS = {"frigate"}
+FRIGATE_PORTS = {5000, 8554, 8555, 8971}
+BLUE_IRIS_HINT_WORDS = {"blue iris", "ui3", "perspective software"}
+SYNOLOGY_SURVEILLANCE_HINT_WORDS = {
+    "synology surveillance station",
+    "surveillance station",
+    "ds cam",
+    "visualstation",
+}
+RECORDER_VENDOR_HINT_WORDS = {
+    "unifi protect",
+    "hikvision dvr",
+    "hikvision nvr",
+    "dahua dvr",
+    "dahua nvr",
+    "network video recorder",
+    "digital video recorder",
+}
 ACCESS_CONTROL_HINT_WORDS = {
     "access",
     "door controller",
@@ -83,10 +109,23 @@ ACCESS_CONTROL_HINT_WORDS = {
 }
 REMOTE_ADMIN_HINT_WORDS = {
     "pikvm",
+    "kvmd",
     "kvm",
+    "kvm over ip",
+    "kvm-over-ip",
     "remote admin",
-    "management",
-    "web management",
+}
+KVM_OVER_IP_HINT_WORDS = {"pikvm", "kvmd", "kvm over ip", "kvm-over-ip", "ip kvm"}
+KVM_OVER_IP_PORTS = {5900}
+MANAGEMENT_CONTROLLER_HINT_WORDS = {
+    "ipmi",
+    "bmc",
+    "redfish",
+    "idrac",
+    "ilo",
+    "xclarity",
+    "imm",
+    "baseboard management",
 }
 
 
@@ -126,6 +165,24 @@ def _nvr_match(facts: DeviceFacts) -> bool:
     return text_has_keywords(text, NVR_HINT_WORDS)
 
 
+def _frigate_match(facts: DeviceFacts) -> bool:
+    text = _combined_text(facts)
+    return text_has_keywords(text, FRIGATE_HINT_WORDS) or len(facts.open_ports & FRIGATE_PORTS) >= 3
+
+
+def _blue_iris_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(_combined_text(facts), BLUE_IRIS_HINT_WORDS)
+
+
+def _synology_surveillance_match(facts: DeviceFacts) -> bool:
+    text = _combined_text(facts)
+    return text_has_keywords(text, SYNOLOGY_SURVEILLANCE_HINT_WORDS)
+
+
+def _recorder_vendor_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(_combined_text(facts), RECORDER_VENDOR_HINT_WORDS)
+
+
 def _access_control_match(facts: DeviceFacts) -> bool:
     return text_has_keywords(_combined_text(facts), ACCESS_CONTROL_HINT_WORDS)
 
@@ -136,6 +193,21 @@ def _router_match(facts: DeviceFacts) -> bool:
 
 def _remote_admin_match(facts: DeviceFacts) -> bool:
     return text_has_keywords(_combined_text(facts), REMOTE_ADMIN_HINT_WORDS)
+
+
+def _kvm_over_ip_match(facts: DeviceFacts) -> bool:
+    text = _combined_text(facts)
+    return text_has_keywords(text, KVM_OVER_IP_HINT_WORDS) or (
+        bool(facts.open_ports & KVM_OVER_IP_PORTS)
+        and text_has_keywords(text, {"pikvm", "kvmd", "kvm"})
+    )
+
+
+def _management_controller_match(facts: DeviceFacts) -> bool:
+    text = _combined_text(facts)
+    has_management_text = text_has_keywords(text, MANAGEMENT_CONTROLLER_HINT_WORDS)
+    has_product_text = text_has_keywords(text, {"redfish", "idrac", "ilo", "xclarity"})
+    return has_management_text and has_product_text
 
 
 def _go2rtc_match(facts: DeviceFacts) -> bool:
@@ -191,6 +263,50 @@ FAMILY_RULES: tuple[FamilyRule, ...] = (
         ),
     ),
     FamilyRule(
+        name="frigate recorder",
+        predicate=_frigate_match,
+        decision=FamilyDecision(
+            family=DeviceFamily.NVR_DVR_RECORDING_HUB,
+            confidence=ConfidenceLevel.HIGH,
+            concern=ConcernLevel.HIGH,
+            reason=ReasonText.FRIGATE_RECORDER,
+            evidence_tag="frigate_recorder",
+        ),
+    ),
+    FamilyRule(
+        name="blue iris recorder",
+        predicate=_blue_iris_match,
+        decision=FamilyDecision(
+            family=DeviceFamily.NVR_DVR_RECORDING_HUB,
+            confidence=ConfidenceLevel.HIGH,
+            concern=ConcernLevel.HIGH,
+            reason=ReasonText.BLUE_IRIS_RECORDER,
+            evidence_tag="blue_iris_recorder",
+        ),
+    ),
+    FamilyRule(
+        name="synology surveillance station",
+        predicate=_synology_surveillance_match,
+        decision=FamilyDecision(
+            family=DeviceFamily.NVR_DVR_RECORDING_HUB,
+            confidence=ConfidenceLevel.HIGH,
+            concern=ConcernLevel.HIGH,
+            reason=ReasonText.SYNOLOGY_SURVEILLANCE,
+            evidence_tag="surveillance_station",
+        ),
+    ),
+    FamilyRule(
+        name="recorder vendor clues",
+        predicate=_recorder_vendor_match,
+        decision=FamilyDecision(
+            family=DeviceFamily.NVR_DVR_RECORDING_HUB,
+            confidence=ConfidenceLevel.MEDIUM,
+            concern=ConcernLevel.HIGH,
+            reason=ReasonText.RECORDER_VENDOR,
+            evidence_tag="surveillance_recorder",
+        ),
+    ),
+    FamilyRule(
         name="nvr clues",
         predicate=_nvr_match,
         decision=FamilyDecision(
@@ -221,6 +337,28 @@ FAMILY_RULES: tuple[FamilyRule, ...] = (
             concern=ConcernLevel.MEDIUM,
             reason=ReasonText.ROUTER_ADMIN,
             evidence_tag="network_broker",
+        ),
+    ),
+    FamilyRule(
+        name="kvm over ip",
+        predicate=_kvm_over_ip_match,
+        decision=FamilyDecision(
+            family=DeviceFamily.REMOTE_ADMIN_APPLIANCE,
+            confidence=ConfidenceLevel.HIGH,
+            concern=ConcernLevel.HIGH,
+            reason=ReasonText.KVM_OVER_IP,
+            evidence_tag="kvm_over_ip",
+        ),
+    ),
+    FamilyRule(
+        name="management controller",
+        predicate=_management_controller_match,
+        decision=FamilyDecision(
+            family=DeviceFamily.REMOTE_ADMIN_APPLIANCE,
+            confidence=ConfidenceLevel.MEDIUM,
+            concern=ConcernLevel.HIGH,
+            reason=ReasonText.MANAGEMENT_CONTROLLER,
+            evidence_tag="management_controller",
         ),
     ),
     FamilyRule(

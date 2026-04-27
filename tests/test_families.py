@@ -1,6 +1,11 @@
 import unittest
 
-from network_scan.classification_types import ConcernLevel, DeviceFamily, ReasonText
+from network_scan.classification_types import (
+    ConcernLevel,
+    ConfidenceLevel,
+    DeviceFamily,
+    ReasonText,
+)
 from network_scan.families import classify_device_family, humanize_device_family
 from tests.helpers import make_device
 
@@ -23,6 +28,48 @@ class FamilyClassificationTests(unittest.TestCase):
         self.assertEqual(device.concern, ConcernLevel.HIGH)
         self.assertIn(ReasonText.MEDIA_RELAY, device.reasons)
 
+    def test_frigate_text_maps_to_recording_hub_family(self) -> None:
+        device = make_device(
+            open_ports=[8971, 8554, 8555], http_summary={"8971_title": "Frigate"}
+        )
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertEqual(device.confidence, ConfidenceLevel.HIGH)
+        self.assertEqual(device.concern, ConcernLevel.HIGH)
+        self.assertIn(ReasonText.FRIGATE_RECORDER, device.reasons)
+        self.assertIn("frigate_recorder", device.evidence_tags)
+
+    def test_frigate_port_combination_maps_to_recording_hub_family(self) -> None:
+        device = make_device(open_ports=[5000, 8554, 8555])
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertIn(ReasonText.FRIGATE_RECORDER, device.reasons)
+
+    def test_blue_iris_title_maps_to_recording_hub_family(self) -> None:
+        device = make_device(http_summary={"80_title": "Blue Iris UI3"})
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertEqual(device.confidence, ConfidenceLevel.HIGH)
+        self.assertIn(ReasonText.BLUE_IRIS_RECORDER, device.reasons)
+
+    def test_synology_surveillance_text_maps_to_recording_hub_family(self) -> None:
+        device = make_device(http_summary={"5000_title": "Synology Surveillance Station"})
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertIn(ReasonText.SYNOLOGY_SURVEILLANCE, device.reasons)
+
+    def test_recorder_vendor_text_maps_to_recording_hub_family(self) -> None:
+        device = make_device(http_summary={"443_title": "UniFi Protect"})
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertIn(ReasonText.RECORDER_VENDOR, device.reasons)
+
+    def test_generic_port_5000_alone_does_not_map_to_recording_hub(self) -> None:
+        device = make_device(open_ports=[5000], http_summary={"5000_title": "Flask App"})
+        classify_device_family(device)
+        self.assertNotEqual(device.device_family, DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertNotIn(ReasonText.FRIGATE_RECORDER, device.reasons)
+
     def test_intercom_family_detected_from_vendor_and_ports(self) -> None:
         device = make_device(
             open_ports=[5060, 554, 8557],
@@ -38,6 +85,43 @@ class FamilyClassificationTests(unittest.TestCase):
         classify_device_family(device)
         self.assertEqual(device.device_family, DeviceFamily.ACCESS_CONTROL_CONTROLLER)
         self.assertEqual(device.concern, ConcernLevel.MEDIUM)
+
+    def test_pikvm_text_maps_to_remote_admin_appliance(self) -> None:
+        device = make_device(
+            open_ports=[80, 443, 5900], http_summary={"443_title": "PiKVM"}
+        )
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)
+        self.assertEqual(device.confidence, ConfidenceLevel.HIGH)
+        self.assertEqual(device.concern, ConcernLevel.HIGH)
+        self.assertIn(ReasonText.KVM_OVER_IP, device.reasons)
+        self.assertIn("kvm_over_ip", device.evidence_tags)
+
+    def test_ipmi_management_text_maps_to_remote_admin_appliance(self) -> None:
+        device = make_device(http_summary={"443_title": "IPMI BMC Redfish"})
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)
+        self.assertIn(ReasonText.MANAGEMENT_CONTROLLER, device.reasons)
+
+    def test_generic_vnc_port_alone_does_not_map_to_remote_admin_appliance(self) -> None:
+        device = make_device(open_ports=[5900])
+        classify_device_family(device)
+        self.assertNotEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)
+        self.assertNotIn(ReasonText.KVM_OVER_IP, device.reasons)
+
+    def test_generic_management_text_does_not_map_to_remote_admin_appliance(self) -> None:
+        device = make_device(http_summary={"443_title": "Device Management"})
+        classify_device_family(device)
+        self.assertNotEqual(device.device_family, DeviceFamily.REMOTE_ADMIN_APPLIANCE)
+        self.assertNotIn(ReasonText.REMOTE_ADMIN, device.reasons)
+
+    def test_camera_management_text_remains_camera_family(self) -> None:
+        device = make_device(
+            open_ports=[554], http_summary={"80_title": "IP Camera Management"}
+        )
+        classify_device_family(device)
+        self.assertEqual(device.device_family, DeviceFamily.CAMERA_VIDEO_SOURCE)
+        self.assertIn(ReasonText.CAMERA_VIDEO, device.reasons)
 
 
 class FamilyLabelTests(unittest.TestCase):
