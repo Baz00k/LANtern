@@ -33,8 +33,6 @@ def render_table(devices: list[DeviceRecord], verbose: bool) -> str:
                 "family": device.device_family,
                 "confidence": device.confidence,
                 "concern": device.concern,
-                "score": device.score,
-                "classification": device.classification,
                 "evidence_tags": device.evidence_tags,
             }
             lines.append(

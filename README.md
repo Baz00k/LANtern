@@ -73,17 +73,17 @@ The scanner combines several low-impact signals:
 - RTSP `OPTIONS` on common camera/media ports
 - hostnames
 
-It then assigns a transparent score and explains the reasons.
+It then applies transparent rule-based classification and explains the reasons.
 
 ## Interpreting results
 
-The classifications and families are probabilistic, not proof.
+The detected families and concern levels are probabilistic, not proof.
 
 The scanner now separates:
 
 - **family**: what kind of device it most likely is
 - **concern**: how relevant it is to privacy/security
-- **confidence** and **score**: diagnostic detail available in verbose/JSON output
+- **confidence**: diagnostic detail available in verbose/JSON output
 
 Typical concern levels:
 

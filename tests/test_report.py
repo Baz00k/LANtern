@@ -18,7 +18,6 @@ class PlainReportTests(unittest.TestCase):
             device_family=DeviceFamily.NVR_DVR_RECORDING_HUB,
             concern=ConcernLevel.HIGH,
             confidence=ConfidenceLevel.HIGH,
-            score=7,
             reasons=[ReasonText.FRIGATE_RECORDER],
         )
 
@@ -37,13 +36,12 @@ class PlainReportTests(unittest.TestCase):
         self.assertNotIn("confidence", report)
         self.assertNotIn("score", report)
 
-    def test_verbose_report_keeps_diagnostic_score_and_confidence(self) -> None:
+    def test_verbose_report_keeps_typed_diagnostics_without_score_or_classification(self) -> None:
         device = make_device(
             device_family=DeviceFamily.NVR_DVR_RECORDING_HUB,
             concern=ConcernLevel.HIGH,
             confidence=ConfidenceLevel.HIGH,
-            score=7,
-            classification="likely camera/NVR",
+            evidence_tags=["frigate_recorder"],
             reasons=[ReasonText.FRIGATE_RECORDER],
         )
 
@@ -52,8 +50,11 @@ class PlainReportTests(unittest.TestCase):
         details = json.loads(details_line.removeprefix("  details: "))
 
         self.assertEqual(details["confidence"], ConfidenceLevel.HIGH)
-        self.assertEqual(details["score"], 7)
-        self.assertEqual(details["classification"], "likely camera/NVR")
+        self.assertEqual(details["concern"], ConcernLevel.HIGH)
+        self.assertEqual(details["family"], DeviceFamily.NVR_DVR_RECORDING_HUB)
+        self.assertEqual(details["evidence_tags"], ["frigate_recorder"])
+        self.assertNotIn("score", details)
+        self.assertNotIn("classification", details)
 
 
 if __name__ == "__main__":

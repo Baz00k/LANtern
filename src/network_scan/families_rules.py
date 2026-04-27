@@ -143,6 +143,14 @@ class FamilyRule:
     decision: FamilyDecision
 
 
+@dataclass(frozen=True)
+class EvidenceRule:
+    name: str
+    predicate: Callable[[DeviceFacts], bool]
+    reason: ReasonText
+    evidence_tag: str
+
+
 def _combined_text(facts: DeviceFacts) -> str:
     return f"{facts.http_text} {facts.ssdp_text} {facts.host_text} {facts.onvif_text}".strip()
 
@@ -217,14 +225,65 @@ def _go2rtc_match(facts: DeviceFacts) -> bool:
     )
 
 
+def _go2rtc_signature_match(facts: DeviceFacts) -> bool:
+    return 1984 in facts.open_ports and (
+        text_has_keywords(facts.http_text, GO2RTC_HINT_WORDS)
+        or text_has_keywords(facts.host_text, GO2RTC_HINT_WORDS)
+    )
+
+
 def _camera_video_match(facts: DeviceFacts) -> bool:
     return (
         facts.has_onvif
         or facts.has_media_port
+        or _esphome_camera_ports_match(facts)
+        or _esphome_camera_text_match(facts)
         or text_has_keywords(
             _combined_text(facts), CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS
         )
     )
+
+
+def _ssdp_camera_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(facts.ssdp_text, CAMERA_HINT_WORDS)
+
+
+def _http_camera_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(facts.http_text, CAMERA_HINT_WORDS)
+
+
+def _hostname_camera_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(facts.host_text, CAMERA_HINT_WORDS)
+
+
+def _rtsp_media_match(facts: DeviceFacts) -> bool:
+    return facts.has_media_port or facts.has_rtsp_response
+
+
+def _esphome_match(facts: DeviceFacts) -> bool:
+    return (
+        text_has_keywords(facts.http_text, {"esphome", "esp32", "esp32-cam"})
+        or text_has_keywords(facts.host_text, {"esphome", "esp32", "esp32-cam"})
+        or 6053 in facts.open_ports
+    )
+
+
+def _camera_stream_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(
+        f"{facts.http_text} {facts.host_text}", CAMERA_HINT_WORDS | CAMERA_STREAM_HINT_WORDS
+    )
+
+
+def _esphome_camera_ports_match(facts: DeviceFacts) -> bool:
+    return 6053 in facts.open_ports and bool({8080, 8081} & facts.open_ports)
+
+
+def _esphome_camera_text_match(facts: DeviceFacts) -> bool:
+    return _esphome_match(facts) and _camera_stream_match(facts)
+
+
+def _router_admin_match(facts: DeviceFacts) -> bool:
+    return text_has_keywords(f"{facts.http_text} {facts.host_text}", ROUTER_HINT_WORDS)
 
 
 FAMILY_LABELS = {
@@ -237,6 +296,70 @@ FAMILY_LABELS = {
     DeviceFamily.ROUTER_ADMIN_INFRASTRUCTURE: "Router / Admin Infrastructure",
     DeviceFamily.REMOTE_ADMIN_APPLIANCE: "Remote Admin Appliance",
 }
+
+
+CAMERA_EVIDENCE_RULES: tuple[EvidenceRule, ...] = (
+    EvidenceRule(
+        name="onvif discovery",
+        predicate=lambda facts: facts.has_onvif,
+        reason=ReasonText.ONVIF,
+        evidence_tag="onvif_discovery",
+    ),
+    EvidenceRule(
+        name="rtsp media",
+        predicate=_rtsp_media_match,
+        reason=ReasonText.RTSP,
+        evidence_tag="media_port",
+    ),
+    EvidenceRule(
+        name="ssdp camera metadata",
+        predicate=_ssdp_camera_match,
+        reason=ReasonText.SSDP_CAMERA,
+        evidence_tag="ssdp_camera_metadata",
+    ),
+    EvidenceRule(
+        name="http camera metadata",
+        predicate=_http_camera_match,
+        reason=ReasonText.HTTP_CAMERA,
+        evidence_tag="http_camera_metadata",
+    ),
+    EvidenceRule(
+        name="hostname camera hint",
+        predicate=_hostname_camera_match,
+        reason=ReasonText.HOSTNAME_CAMERA,
+        evidence_tag="hostname_camera_hint",
+    ),
+    EvidenceRule(
+        name="go2rtc signature",
+        predicate=_go2rtc_signature_match,
+        reason=ReasonText.GO2RTC,
+        evidence_tag="go2rtc_signature",
+    ),
+    EvidenceRule(
+        name="go2rtc ports",
+        predicate=lambda facts: 1984 in facts.open_ports and bool({8554, 8555} & facts.open_ports),
+        reason=ReasonText.GO2RTC_PORTS,
+        evidence_tag="go2rtc_ports",
+    ),
+    EvidenceRule(
+        name="esphome camera ports",
+        predicate=_esphome_camera_ports_match,
+        reason=ReasonText.ESPHOME_CAMERA_PORTS,
+        evidence_tag="esphome_camera_ports",
+    ),
+    EvidenceRule(
+        name="esphome camera text",
+        predicate=_esphome_camera_text_match,
+        reason=ReasonText.ESPHOME_CAMERA_TEXT,
+        evidence_tag="esphome_camera_text",
+    ),
+    EvidenceRule(
+        name="router admin",
+        predicate=_router_admin_match,
+        reason=ReasonText.ROUTER_BENIGN,
+        evidence_tag="router_admin_ui",
+    ),
+)
 
 
 FAMILY_RULES: tuple[FamilyRule, ...] = (

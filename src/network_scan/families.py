@@ -7,7 +7,7 @@ from network_scan.classification_types import (
     FamilyDecision,
 )
 from network_scan.families_facts import DeviceFacts, build_device_facts
-from network_scan.families_rules import FAMILY_LABELS, FAMILY_RULES
+from network_scan.families_rules import CAMERA_EVIDENCE_RULES, FAMILY_LABELS, FAMILY_RULES
 from network_scan.models import DeviceRecord
 from network_scan.probes.ports import MEDIA_PORTS
 
@@ -46,7 +46,15 @@ def apply_family_decision(device: DeviceRecord, decision: FamilyDecision) -> Non
         device.reasons = sorted(set(device.reasons + [decision.reason]))
 
 
+def apply_evidence_rules(device: DeviceRecord, facts: DeviceFacts) -> None:
+    for rule in CAMERA_EVIDENCE_RULES:
+        if rule.predicate(facts):
+            device.evidence_tags = sorted(set(device.evidence_tags + [rule.evidence_tag]))
+            device.reasons = sorted(set(device.reasons + [rule.reason]))
+
+
 def classify_device_family(device: DeviceRecord) -> None:
     facts = build_device_facts(device, media_ports=set(MEDIA_PORTS))
+    apply_evidence_rules(device, facts)
     decision = decide_device_family(facts)
     apply_family_decision(device, decision)

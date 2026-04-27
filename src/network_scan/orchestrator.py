@@ -5,6 +5,7 @@ import ipaddress
 from threading import Event
 
 from network_scan.config import ScanConfig
+from network_scan.classification_types import ConcernLevel, ConfidenceLevel
 from network_scan.discovery import (
     collect_neighbors,
     discover_mdns,
@@ -21,6 +22,29 @@ from network_scan.probes import (
 from network_scan.scoring import classify_device
 from network_scan.tui import NullObserver, ScanObserver
 from network_scan.utils import detect_local_subnet
+
+
+CONCERN_SORT = {
+    ConcernLevel.HIGH: 0,
+    ConcernLevel.MEDIUM: 1,
+    ConcernLevel.LOW: 2,
+    ConcernLevel.INFORMATIONAL: 3,
+}
+
+CONFIDENCE_SORT = {
+    ConfidenceLevel.HIGH: 0,
+    ConfidenceLevel.MEDIUM: 1,
+    ConfidenceLevel.LOW: 2,
+}
+
+
+def device_sort_key(device: DeviceRecord) -> tuple[int, int, str, ipaddress.IPv4Address]:
+    return (
+        CONCERN_SORT[device.concern],
+        CONFIDENCE_SORT[device.confidence],
+        device.device_family.value,
+        ipaddress.ip_address(device.ip),
+    )
 
 
 def resolve_subnet(config: ScanConfig) -> ipaddress.IPv4Network:
@@ -150,5 +174,5 @@ def run_scan(
     ]
     for device in results:
         classify_device(device)
-    results.sort(key=lambda item: (-item.score, ipaddress.ip_address(item.ip)))
+    results.sort(key=device_sort_key)
     return subnet, results

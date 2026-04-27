@@ -29,8 +29,6 @@ class DeviceRecord:
     confidence: ConfidenceLevel = ConfidenceLevel.LOW
     concern: ConcernLevel = ConcernLevel.INFORMATIONAL
     evidence_tags: list[str] = field(default_factory=list)
-    score: int = 0
-    classification: str = "unknown IoT/device"
     reasons: list[str] = field(default_factory=list)
 
     def merge(self, other: "DeviceRecord") -> None:
